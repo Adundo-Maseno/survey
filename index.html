@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,user-scalable=yes"/>
+  <meta name="theme-color" content="#0b2416"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="AgriSurvey"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icons/icon-192.png"/>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png"/>
+  <link rel="shortcut icon" href="favicon.ico"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script>
+// Load chart.js asynchronously — app works without it offline
+(function(){
+  var s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
+  s.async = true;
+  s.onerror = function(){ window._chartJsFailed = true; };
+  document.head.appendChild(s);
+})();
+</script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+:root{
+  --forest:#0b2416;--pine:#163a24;--emerald:#1d5c35;--jade:#2a8c52;--mint:#3dba70;
+  --gold:#e8a820;--amber:#f5c842;--cream:#faf7f0;--stone:#e8e3d8;--sand:#d4caaf;
+  --ink:#111a14;--muted:#5a7060;--text:#1c2e22;--white:#ffffff;--red:#c0392b;
+  --radius-sm:10px;--radius-md:16px;--radius-lg:24px;--radius-xl:32px;
+  --shadow-sm:0 2px 8px rgba(11,36,22,.08);--shadow-md:0 4px 20px rgba(11,36,22,.12);
+  --shadow-lg:0 8px 40px rgba(11,36,22,.18);
+}
+
+html{scroll-behavior:smooth}
+body{font-family:'Sora',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--cream);min-height:100vh;color:var(--text);overflow-x:hidden}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--jade);border-radius:4px}
+
+/* ── MOBILE HEADER ── */
+.mob-header{
+  background:var(--forest);
+  position:sticky;top:0;z-index:100;
+  padding-top:env(safe-area-inset-top);
+  box-shadow:var(--shadow-lg);
+}
+.mob-header-inner{padding:12px 16px 0}
+.mob-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.logos{display:flex;align-items:center;gap:10px}
+.logo-img{height:36px;width:auto;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+.logo-divider{width:1px;height:26px;background:rgba(255,255,255,.15)}
+
+/* Sync pill */
+.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:100px;font-size:11px;font-weight:600;letter-spacing:.02em;white-space:nowrap;transition:all .3s}
+.sync-pill.ok{background:rgba(61,186,112,.15);color:#6fdfa0;border:1px solid rgba(61,186,112,.3)}
+.sync-pill.warn{background:rgba(232,168,32,.15);color:var(--amber);border:1px solid rgba(232,168,32,.3)}
+.sync-pill.bad{background:rgba(192,57,43,.15);color:#e07070;border:1px solid rgba(192,57,43,.3)}
+.sync-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.sync-dot.ok{background:#4ade80;box-shadow:0 0 6px #4ade80;animation:glowPulse 2s infinite}
+.sync-dot.warn{background:var(--amber)}
+.sync-dot.bad{background:#e07070}
+@keyframes glowPulse{0%,100%{opacity:1;box-shadow:0 0 6px #4ade80}50%{opacity:.5;box-shadow:0 0 12px #4ade80}}
+
+/* Lang strip */
+.lang-strip{display:flex;gap:3px;background:rgba(255,255,255,.06);border-radius:100px;padding:3px;margin-bottom:12px}
+.lang-btn{flex:1;padding:7px;border-radius:100px;background:transparent;border:none;color:rgba(255,255,255,.5);font-size:11px;font-weight:600;font-family:'Sora',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;cursor:pointer;transition:all .2s;letter-spacing:.04em}
+.lang-btn.active{background:var(--gold);color:var(--forest);box-shadow:0 2px 8px rgba(232,168,32,.4)}
+
+/* Progress */
+.progress-row{display:flex;align-items:center;gap:10px;padding-bottom:12px}
+.progress-track{flex:1;height:4px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--jade),var(--amber));border-radius:4px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.progress-pct{color:rgba(255,255,255,.7);font-size:12px;font-weight:700;min-width:34px;text-align:right;font-family:'DM Mono',monospace}
+.step-row{display:flex;align-items:center;justify-content:space-between;padding-bottom:4px}
+.step-label{color:rgba(255,255,255,.45);font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+.step-dots{display:flex;gap:6px}
+.step-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .25s;cursor:pointer}
+.step-dot.active{background:var(--gold);transform:scale(1.5)}
+.step-dot.done{background:var(--mint)}
+
+/* Mobile nav tabs */
+.mob-nav{display:flex;border-top:1px solid rgba(255,255,255,.06);margin:0 -16px}
+.mob-nav-tab{flex:1;padding:11px 4px;text-align:center;color:rgba(255,255,255,.4);font-size:10px;font-weight:600;cursor:pointer;transition:all .2s;border-top:2px solid transparent;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;gap:3px}
+.mob-nav-tab i{font-size:16px}
+.mob-nav-tab.active{color:var(--amber);border-top-color:var(--gold);background:rgba(232,168,32,.06)}
+
+/* ── DESKTOP SIDEBAR ── */
+.desk-sidebar{
+  display:none; /* hidden by default, shown via media query */
+  position:fixed;top:0;left:0;
+  width:270px;height:100vh;
+  background:var(--forest);
+  flex-direction:column;
+  z-index:200;
+  box-shadow:4px 0 30px rgba(11,36,22,.3);
+  overflow:hidden;
+}
+.desk-sidebar-top{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.07)}
+.desk-logos{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.desk-sync{width:100%;justify-content:center;border-radius:8px;padding:8px 14px;font-size:11px}
+
+.desk-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 0;scrollbar-width:none}
+.desk-nav::-webkit-scrollbar{display:none}
+
+.desk-nav-section{font-size:9px;font-weight:700;color:rgba(255,255,255,.22);text-transform:uppercase;letter-spacing:.1em;padding:14px 20px 5px}
+.desk-nav-item{
+  display:flex;align-items:center;gap:13px;
+  padding:12px 20px;
+  color:rgba(255,255,255,.5);
+  font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .18s;
+  border-left:3px solid transparent;
+  position:relative;
+}
+.desk-nav-item:hover{background:rgba(255,255,255,.05);color:rgba(255,255,255,.8)}
+.desk-nav-item.active{background:rgba(232,168,32,.1);color:var(--amber);border-left-color:var(--gold)}
+.desk-nav-item i{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.desk-nav-item .nav-badge{
+  margin-left:auto;background:rgba(232,168,32,.2);color:var(--amber);
+  font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;letter-spacing:.06em
+}
+
+.desk-sidebar-bottom{
+  padding:14px 20px;
+  border-top:1px solid rgba(255,255,255,.07);
+  background:rgba(0,0,0,.2);
+}
+.desk-user{display:flex;align-items:center;gap:11px}
+.desk-avatar{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,var(--jade),var(--mint));
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:800;color:var(--white);flex-shrink:0
+}
+.desk-user-info{flex:1;min-width:0}
+.desk-user-name{font-size:13px;font-weight:700;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desk-user-code{font-size:10px;color:rgba(255,255,255,.4);font-family:'DM Mono',monospace;margin-top:1px}
+.desk-logout{
+  background:rgba(255,255,255,.07);border:none;
+  color:rgba(255,255,255,.4);cursor:pointer;
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;transition:all .2s;flex-shrink:0
+}
+.desk-logout:hover{background:rgba(192,57,43,.35);color:#ff8888}
+
+/* ── DESKTOP MAIN ── */
+.desk-main{display:none;flex-direction:column;height:100vh;overflow:hidden}
+
+.desk-topbar{
+  height:60px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;
+  background:var(--white);
+  border-bottom:1px solid var(--stone);
+  flex-shrink:0;
+}
+.desk-topbar-left{}
+.desk-topbar-title{font-size:18px;font-weight:800;letter-spacing:-.025em;color:var(--ink)}
+.desk-topbar-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.desk-topbar-right{display:flex;align-items:center;gap:10px}
+.desk-btn-new{
+  display:flex;align-items:center;gap:7px;
+  padding:8px 16px;background:var(--forest);color:var(--white);
+  border:none;border-radius:var(--radius-sm);
+  font-size:12px;font-weight:700;font-family:'Sora',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  cursor:pointer;transition:background .18s
+}
+.desk-btn-new:hover{background:var(--pine)}
+
+.desk-scroll{flex:1;overflow-y:auto;padding:28px 32px}
+
+.desk-bottom{
+  background:var(--white);border-top:1px solid var(--stone);
+  padding:12px 32px;flex-shrink:0
+}
+
+.gps-indicator{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:100px;letter-spacing:.02em}
+.gps-ok{color:#2a8c52;background:rgba(42,140,82,.1)}
+.gps-watching{color:var(--amber);background:rgba(232,168,32,.1)}
+.gps-denied{color:var(--red);background:rgba(192,57,43,.1)}
+.gps-unavailable{color:var(--red);background:rgba(192,57,43,.1)}
+.gps-idle{color:var(--muted);background:rgba(0,0,0,.05)}
+
+.pull-status-pill{
+  display:none;align-items:center;gap:6px;padding:5px 12px;border-radius:100px;
+  font-size:11px;font-weight:600;letter-spacing:.02em;white-space:nowrap;margin:0 auto 12px;
+}
+.pull-status-pill.ok{background:rgba(61,186,112,.15);color:#6fdfa0;border:1px solid rgba(61,186,112,.3)}
+.pull-status-pill.warn{background:rgba(232,168,32,.15);color:var(--amber);border:1px solid rgba(232,168,32,.3)}
+.pull-status-pill.bad{background:rgba(192,57,43,.15);color:#e07070;border:1px solid rgba(192,57,43,.3)}
+
+/* ── MAIN CONTENT (mobile) ── */
+#main-content{padding:18px 16px;max-width:580px;margin:0 auto;min-height:calc(100vh - 200px)}
+
+/* ── BOTTOM BAR (mobile) ── */
+.bottom-bar{
+  position:sticky;bottom:0;z-index:50;
+  background:var(--white);border-top:1px solid var(--stone);
+  padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom))
+}
+.bottom-inner{display:flex;gap:10px;max-width:580px;margin:0 auto}
+.validation-banner{
+  background:#fef2f2;border:1px solid #fecaca;border-radius:var(--radius-sm);
+  padding:10px 14px;font-size:13px;font-weight:500;color:var(--red);
+  display:none;align-items:center;gap:8px;margin-bottom:10px
+}
+
+/* ── CARDS ── */
+.card{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--stone);box-shadow:var(--shadow-md);overflow:hidden;margin-bottom:16px;animation:riseIn .35s cubic-bezier(.4,0,.2,1)}
+@keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.card-header{background:var(--forest);padding:14px 18px;color:var(--white);display:flex;align-items:center;gap:10px}
+.card-header i{color:var(--gold);font-size:18px}
+.card-header span{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.card-body{padding:20px 18px}
+
+/* ── LOGIN ── */
+.login-hero{text-align:center;padding:28px 20px 10px;background:linear-gradient(160deg,var(--forest) 0%,var(--pine) 60%,#1d4a2e 100%);border-radius:var(--radius-xl) var(--radius-xl) 0 0;position:relative;overflow:hidden}
+.login-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(61,186,112,.15) 0%,transparent 70%);pointer-events:none}
+.login-hero-icon{width:72px;height:72px;background:linear-gradient(135deg,var(--jade),var(--mint));border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:30px;box-shadow:0 8px 24px rgba(45,140,82,.4)}
+.login-hero h2{color:var(--white);font-size:20px;font-weight:800;letter-spacing:-.03em;margin-bottom:6px}
+.login-hero p{color:rgba(255,255,255,.45);font-size:12px}
+
+/* ── FORMS ── */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.field label .req{color:var(--red);margin-left:2px}
+.input-wrap{position:relative}
+.input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--sand);font-size:14px;pointer-events:none}
+.field input,.field textarea,.field select{width:100%;background:var(--cream);border:1.5px solid var(--stone);border-radius:var(--radius-md);padding:13px 14px 13px 40px;font-size:16px;font-family:'Sora',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--ink);transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 3px rgba(42,140,82,.12);background:var(--white)}
+.field input.no-icon,.field textarea.no-icon,.field select.no-icon{padding-left:14px}
+.field textarea{resize:vertical;min-height:88px;padding-top:12px}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%235a7060' d='M7 7l3 3 3-3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px;cursor:pointer}
+
+/* ── TYPE CARDS ── */
+.type-grid{display:grid;grid-template-columns:1fr;gap:12px;padding:18px}
+.type-card{border-radius:var(--radius-md);border:2px solid var(--stone);padding:18px;cursor:pointer;transition:all .22s ease;display:flex;align-items:center;gap:16px;background:var(--white);position:relative;overflow:hidden}
+.type-card:active{transform:scale(.98)}
+.type-card.selected{border-color:var(--gold);background:linear-gradient(135deg,#fffbee,#fff8e0);box-shadow:0 0 0 1px var(--gold),var(--shadow-md)}
+.type-card.selected .type-check{opacity:1;transform:scale(1)}
+.type-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.type-icon.seed_producer{background:#e8f7ee;color:var(--jade)}
+.type-icon.farmer_group{background:#e8f0fb;color:#3a6fd8}
+.type-icon.seed_distributor{background:#fff3e0;color:#e67e22}
+.type-icon.seed_association{background:#f3eafb;color:#8b3dc4}
+.type-icon.digital_provider{background:#e0f7fa;color:#00838f}
+.type-info{flex:1}
+.type-info h3{font-size:16px;font-weight:700;color:var(--ink)}
+.type-info p{font-size:12px;color:var(--muted);margin-top:2px}
+.type-check{width:24px;height:24px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--forest);font-size:12px;opacity:0;transform:scale(.5);transition:all .22s cubic-bezier(.4,0,.2,1);flex-shrink:0}
+
+/* ── QUESTIONS ── */
+.q-list{padding:4px 0}
+.q-block{padding:18px;border-bottom:1px solid var(--stone)}
+.q-block:last-child{border-bottom:none}
+.q-label{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.q-num{background:var(--forest);color:var(--gold);font-size:10px;font-weight:700;font-family:'DM Mono',monospace;padding:2px 8px;border-radius:100px;min-width:30px;text-align:center;flex-shrink:0;margin-top:1px}
+.q-text{font-size:14px;font-weight:600;color:var(--ink);line-height:1.4}
+.q-text .req{color:var(--red);margin-left:2px}
+.option-list{display:flex;flex-direction:column;gap:6px}
+.option-row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:var(--radius-sm);cursor:pointer;transition:background .15s;border:1.5px solid transparent}
+.option-row:hover{background:var(--cream)}
+.option-row input[type="radio"],.option-row input[type="checkbox"]{accent-color:var(--jade);width:18px;height:18px;flex-shrink:0}
+.option-row span{font-size:14px;font-weight:500;color:var(--text)}
+
+/* ── REVIEW ── */
+.review-list{display:flex;flex-direction:column;gap:8px}
+.review-item{background:var(--cream);border-radius:var(--radius-sm);padding:12px 14px}
+.review-key{font-size:10px;font-weight:700;color:var(--jade);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.review-val{font-size:14px;font-weight:500;color:var(--ink)}
+.review-meta{background:linear-gradient(135deg,var(--forest),var(--pine));border-radius:var(--radius-md);padding:14px 16px;margin-bottom:14px;display:flex;gap:16px}
+.review-meta-item{flex:1}
+.rm-label{font-size:10px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em}
+.rm-val{font-size:14px;font-weight:700;color:var(--white);margin-top:2px}
+
+/* ── SUCCESS ── */
+.success-screen{text-align:center;padding:40px 24px}
+.success-ring{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--jade),var(--mint));display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:42px;box-shadow:0 12px 36px rgba(42,140,82,.35);animation:popIn .5s cubic-bezier(.4,0,.2,1)}
+@keyframes popIn{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.success-screen h2{font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--ink);margin-bottom:8px}
+.success-screen p{font-size:14px;color:var(--muted);line-height:1.6;max-width:300px;margin:0 auto}
+
+/* ── DASHBOARD ── */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.stat-tile{background:var(--cream);border:1px solid var(--stone);border-radius:var(--radius-md);padding:16px 14px;text-align:center;transition:transform .2s}
+.stat-tile:hover{transform:translateY(-2px)}
+.st-icon{font-size:22px;margin-bottom:6px}
+.st-val{font-size:28px;font-weight:800;letter-spacing:-.03em;font-family:'DM Mono',monospace;color:var(--ink)}
+.st-lbl{font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
+.section-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--stone)}
+.type-bar-row{margin-bottom:10px}
+.type-bar-label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px}
+.tb-count{color:var(--muted)}
+.type-bar-track{height:6px;background:var(--stone);border-radius:6px;overflow:hidden}
+.type-bar-fill{height:100%;border-radius:6px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.chart-wrap{position:relative;height:160px;margin-bottom:4px}
+.activity-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--stone)}
+.activity-item:last-child{border-bottom:none}
+.activity-badge{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.activity-badge.seed_producer{background:#e8f7ee;color:var(--jade)}
+.activity-badge.farmer_group{background:#e8f0fb;color:#3a6fd8}
+.activity-badge.seed_distributor{background:#fff3e0;color:#e67e22}
+.activity-badge.seed_association{background:#f3eafb;color:#8b3dc4}
+.activity-badge.digital_provider{background:#e0f7fa;color:#00838f}
+.activity-info{flex:1}
+.ai-name{font-size:14px;font-weight:600;color:var(--ink)}
+.ai-time{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace}
+.activity-check{color:var(--mint);font-size:16px}
+.lb-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--stone)}
+.lb-item:last-child{border-bottom:none}
+.lb-rank{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;font-family:'DM Mono',monospace;flex-shrink:0}
+.lb-rank.r1{background:#fef3c7;color:#b45309}
+.lb-rank.r2{background:#f1f5f9;color:#64748b}
+.lb-rank.r3{background:#fef0e8;color:#c2410c}
+.lb-rank.rn{background:var(--cream);color:var(--muted)}
+.lb-info{flex:1}
+.lb-name{font-size:14px;font-weight:600;color:var(--ink)}
+.lb-detail{font-size:11px;color:var(--muted)}
+.lb-count{font-size:18px;font-weight:800;color:var(--jade);font-family:'DM Mono',monospace}
+
+/* ── DATA ── */
+.response-item{background:var(--cream);border:1px solid var(--stone);border-radius:var(--radius-md);padding:14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;transition:border-color .2s}
+.response-item:hover{border-color:var(--jade)}
+.response-tag{font-size:11px;font-weight:700;padding:3px 10px;border-radius:100px;display:inline-block;margin-bottom:4px}
+.response-tag.seed_producer{background:#e8f7ee;color:var(--jade)}
+.response-tag.farmer_group{background:#e8f0fb;color:#3a6fd8}
+.response-tag.seed_distributor{background:#fff3e0;color:#e67e22}
+.response-tag.seed_association{background:#f3eafb;color:#8b3dc4}
+.response-tag.digital_provider{background:#e0f7fa;color:#00838f}
+.response-info{flex:1}
+.ri-name{font-size:14px;font-weight:600;color:var(--ink)}
+.ri-time{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace}
+.avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--jade),var(--mint));display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--white);flex-shrink:0}
+.enumerator-header{display:flex;align-items:center;gap:14px;padding:16px;background:linear-gradient(135deg,var(--forest),var(--pine));border-radius:var(--radius-md);margin-bottom:16px}
+.eh-name{font-size:16px;font-weight:700;color:var(--white)}
+.eh-code{font-size:12px;color:rgba(255,255,255,.5);font-family:'DM Mono',monospace}
+.eh-region{margin-left:auto;background:rgba(255,255,255,.1);border-radius:var(--radius-sm);padding:4px 10px;font-size:11px;font-weight:600;color:var(--amber)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:var(--radius-md);font-size:14px;font-weight:700;font-family:'Sora',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;cursor:pointer;border:none;transition:all .2s;flex:1;letter-spacing:-.01em}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--jade) 0%,var(--emerald) 100%);color:var(--white);box-shadow:0 4px 12px rgba(42,140,82,.3)}
+.btn-primary:hover{box-shadow:0 6px 18px rgba(42,140,82,.4)}
+.btn-gold{background:linear-gradient(135deg,var(--gold) 0%,#d49600 100%);color:var(--forest);box-shadow:0 4px 12px rgba(232,168,32,.3)}
+.btn-outline{background:var(--cream);color:var(--text);border:1.5px solid var(--stone)}
+.btn-danger{background:linear-gradient(135deg,#c0392b,#a93226);color:var(--white)}
+.btn-sm{padding:9px 16px;font-size:13px;border-radius:var(--radius-sm);flex:none}
+
+/* ── TOAST ── */
+#toast-container{position:fixed;bottom:80px;left:16px;right:16px;z-index:9000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:12px 16px;border-radius:var(--radius-md);color:var(--white);font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;animation:slideUpToast .3s cubic-bezier(.4,0,.2,1);box-shadow:var(--shadow-lg);pointer-events:none}
+@keyframes slideUpToast{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.toast.success{background:var(--pine);border-left:4px solid var(--mint)}
+.toast.error{background:#7f1d1d;border-left:4px solid var(--red)}
+.toast.warn{background:#78350f;border-left:4px solid var(--amber)}
+.toast.info{background:var(--forest);border-left:4px solid var(--jade)}
+
+/* ── OVERLAY ── */
+#overlay{position:fixed;inset:0;z-index:9999;background:rgba(11,36,22,.88);backdrop-filter:blur(6px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.spinner{width:52px;height:52px;border:4px solid rgba(255,255,255,.1);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#overlay p{color:rgba(255,255,255,.7);font-size:14px;font-weight:500}
+
+/* ── SCROLL TOP ── */
+#scroll-top{position:fixed;bottom:90px;right:18px;width:42px;height:42px;background:var(--forest);color:var(--white);border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:200;opacity:0;pointer-events:none;transition:all .25s;box-shadow:var(--shadow-md)}
+#scroll-top.show{opacity:1;pointer-events:auto}
+
+/* ── PWA ── */
+#pwa-banner{position:fixed;bottom:70px;left:14px;right:14px;background:var(--white);border:1px solid var(--stone);border-radius:var(--radius-lg);padding:16px;z-index:500;box-shadow:var(--shadow-lg);display:none;animation:slideUpToast .3s ease}
+.pwa-content{display:flex;gap:12px;align-items:flex-start}
+.pwa-icon{font-size:28px;color:var(--jade);flex-shrink:0}
+.pwa-title{font-size:14px;font-weight:700;color:var(--ink)}
+.pwa-desc{font-size:12px;color:var(--muted);margin-top:2px}
+.pwa-btns{display:flex;gap:8px;margin-top:10px}
+
+/* ── MISC ── */
+.divider{height:1px;background:var(--stone);margin:12px 0}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state i{font-size:40px;opacity:.3;display:block;margin-bottom:12px}
+.empty-state p{font-size:14px}
+.mb-4{margin-bottom:16px}
+
+/* ── DESKTOP LAYOUT ── */
+@media(min-width:900px){
+  body{overflow:hidden;height:100vh}
+
+  /* Show sidebar and main */
+  .desk-sidebar{display:flex}
+  .desk-main{display:flex;margin-left:270px;height:100vh}
+
+  /* Hide mobile elements */
+  .mob-header{display:none}
+  .bottom-bar{display:none}
+  #scroll-top{display:none}
+  #main-content{display:none}
+
+  /* Desktop content area uses desk-scroll */
+  .desk-scroll{padding:28px 32px}
+
+  /* Wider content reading */
+  .survey-wrapper,.data-wrapper{max-width:700px;margin:0 auto}
+  .desktop-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .desktop-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+  .type-grid{grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .chart-wrap{height:220px}
+  .stats-grid{grid-template-columns:repeat(4,1fr)}
+  .st-val{font-size:30px}
+
+  /* Toast on desktop */
+  #toast-container{left:auto;right:28px;bottom:28px;max-width:380px}
+}
+@media(min-width:1200px){
+  .desk-sidebar{width:290px}
+  .desk-main{margin-left:290px}
+  .desk-scroll{padding:32px 40px}
+}
+@media(min-width:900px) and (max-width:1100px){
+  .desktop-grid-3{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="overlay"><div class="spinner"></div><p id="overlay-text">Saving...</p></div>
+<div id="toast-container"></div>
+
+<!-- PWA Banner -->
+<div id="pwa-banner">
+  <div class="pwa-content">
+    <i class="fas fa-leaf pwa-icon"></i>
+    <div style="flex:1">
+      <div class="pwa-title" id="pwa-banner-title">Install AgriSurvey</div>
+      <div class="pwa-desc" id="pwa-banner-desc"></div>
+      <div class="pwa-btns">
+        <button class="btn btn-primary btn-sm" id="pwa-install-btn"><i class="fas fa-download"></i> Install</button>
+        <button class="btn btn-outline btn-sm" id="pwa-dismiss-btn">Later</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ DESKTOP SIDEBAR ═══════════ -->
+<aside class="desk-sidebar" id="desk-sidebar">
+  <div class="desk-sidebar-top">
+    <div class="desk-logos">
+      <img src="https://drive.google.com/thumbnail?id=1ToF4MDQj5vP8Q1nyV4ykqATR8oAd6YUO&sz=w1000" alt="AGRA" class="logo-img" style="height:32px" onerror="this.style.display='none'"/>
+      <div class="logo-divider"></div>
+      <img src="https://drive.google.com/thumbnail?id=1FG3ihsPb06rIDp7DcxtZQsmi9XydO9y4&sz=w1000" alt="AgriExperience" class="logo-img" style="height:32px" onerror="this.style.display='none'"/>
+    </div>
+    <div class="lang-strip" style="margin-bottom:14px">
+      <button class="lang-btn" id="btn-en-desk" onclick="setLanguage('en')">🇬🇧 EN</button>
+      <button class="lang-btn" id="btn-fr-desk" onclick="setLanguage('fr')">🇫🇷 FR</button>
+    </div>
+    <div id="sync-pill-desk" class="sync-pill bad desk-sync" onclick="syncQueue()" style="cursor:pointer">
+      <span class="sync-dot bad" id="sync-dot-desk"></span>
+      <span id="sync-text-desk">Offline</span>
+    </div>
+  </div>
+
+  <nav class="desk-nav" id="desk-nav" style="display:none">
+    <div class="desk-nav-section" id="nav-section-collect">Collect</div>
+    <div class="desk-nav-item" id="dnav-survey" onclick="switchTab('survey')">
+      <i class="fas fa-clipboard-list"></i> Survey
+    </div>
+    <div class="desk-nav-section" id="nav-section-analyse">Analyse</div>
+    <div class="desk-nav-item" id="dnav-dashboard" onclick="switchTab('dashboard')">
+      <i class="fas fa-chart-line"></i> <span id="dnav-dashboard-label">Dashboard</span>
+    </div>
+    <div class="desk-nav-item" id="dnav-admin" onclick="switchTab('admin')" style="display:none">
+      <i class="fas fa-shield-halved"></i> <span id="dnav-admin-label">Admin</span>
+      <span class="nav-badge">ADMIN</span>
+    </div>
+    <div class="desk-nav-item" id="dnav-data" onclick="switchTab('data')">
+      <i class="fas fa-database"></i> <span id="dnav-data-label">Data</span>
+    </div>
+  </nav>
+
+  <!-- Login prompt when logged out -->
+  <div id="desk-login-hint" style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px">
+    <div style="text-align:center;color:rgba(255,255,255,.25)">
+      <i class="fas fa-lock" style="font-size:28px;display:block;margin-bottom:10px;opacity:.4"></i>
+      <div style="font-size:12px" id="desk-login-hint-text">Log in to access the app</div>
+    </div>
+  </div>
+
+  <div class="desk-sidebar-bottom" id="desk-user-bar" style="display:none">
+    <div class="desk-user">
+      <div class="desk-avatar" id="desk-avatar">?</div>
+      <div class="desk-user-info">
+        <div class="desk-user-name" id="desk-uname">—</div>
+        <div class="desk-user-code" id="desk-ucode">—</div>
+      </div>
+      <button class="desk-logout" onclick="doLogout()" title="Log out">
+        <i class="fas fa-arrow-right-from-bracket"></i>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════ DESKTOP MAIN ═══════════ -->
+<div class="desk-main" id="desk-main">
+  <div class="desk-topbar">
+    <div class="desk-topbar-left">
+      <div class="desk-topbar-title" id="desk-title">AgriSurvey Mali</div>
+      <div class="desk-topbar-sub" id="desk-sub">Agricultural Survey Platform</div>
+    </div>
+    <div class="desk-topbar-right">
+      <div id="sync-pill-desktop" class="sync-pill bad" onclick="syncQueue()" style="cursor:pointer;display:none">
+        <span class="sync-dot bad" id="sync-dot-desktop"></span>
+        <span id="sync-text-desktop">Offline</span>
+      </div>
+      <button class="desk-btn-new" id="desk-new-btn" onclick="switchTab('survey')" style="display:none">
+        <i class="fas fa-plus"></i> <span id="desk-new-btn-label">New Survey</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="pull-status" class="pull-status-pill" style="display:none;margin:8px 32px 0"></div>
+  <div class="desk-scroll" id="desk-content"></div>
+
+  <div class="desk-bottom" id="desk-bottom" style="display:none">
+    <div id="desk-validation" class="validation-banner"></div>
+    <div style="display:flex;gap:10px;max-width:640px">
+      <button id="desk-btn-back" class="btn btn-outline" style="display:none" onclick="goBack()">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <button id="desk-btn-next" class="btn btn-primary" style="display:none" onclick="goNext()">
+        Next <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MOBILE LAYOUT ═══════════ -->
+<header class="mob-header" id="mob-header">
+  <div class="mob-header-inner">
+    <div class="mob-top">
+      <div class="logos">
+        <img src="https://drive.google.com/thumbnail?id=1ToF4MDQj5vP8Q1nyV4ykqATR8oAd6YUO&sz=w1000" alt="AGRA" class="logo-img" onerror="this.style.display='none'"/>
+        <div class="logo-divider"></div>
+        <img src="https://drive.google.com/thumbnail?id=1FG3ihsPb06rIDp7DcxtZQsmi9XydO9y4&sz=w1000" alt="AgriExperience" class="logo-img" onerror="this.style.display='none'"/>
+      </div>
+      <div id="sync-pill-mob" class="sync-pill bad" onclick="syncQueue()" style="cursor:pointer">
+        <span class="sync-dot bad" id="sync-dot-mob"></span>
+        <span id="sync-text-mob">Offline</span>
+      </div>
+    </div>
+    <div class="lang-strip">
+      <button class="lang-btn" id="btn-en" onclick="setLanguage('en')">🇬🇧 ENGLISH</button>
+      <button class="lang-btn" id="btn-fr" onclick="setLanguage('fr')">🇫🇷 FRANÇAIS</button>
+    </div>
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <span class="progress-pct" id="progress-pct">0%</span>
+    </div>
+    <div class="step-row">
+      <span class="step-label" id="step-label"></span>
+      <div class="step-dots" id="step-dots"></div>
+    </div>
+    <nav class="mob-nav" id="mob-nav" style="display:none">
+      <div class="mob-nav-tab" id="mnav-survey" onclick="switchTab('survey')">
+        <i class="fas fa-clipboard-list"></i><span id="mnav-survey-label">Survey</span>
+      </div>
+      <div class="mob-nav-tab" id="mnav-dashboard" onclick="switchTab('dashboard')">
+        <i class="fas fa-chart-line"></i><span id="mnav-dashboard-label">Dashboard</span>
+      </div>
+      <div class="mob-nav-tab" id="mnav-admin" onclick="switchTab('admin')" style="display:none">
+        <i class="fas fa-shield-halved"></i><span id="mnav-admin-label">Admin</span>
+      </div>
+      <div class="mob-nav-tab" id="mnav-data" onclick="switchTab('data')">
+        <i class="fas fa-database"></i><span id="mnav-data-label">Data</span>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<div id="pull-status-mob" class="pull-status-pill" style="display:none;margin:8px 16px 0"></div>
+<main id="main-content"></main>
+
+<div class="bottom-bar" id="bottom-bar">
+  <div id="validation-banner" class="validation-banner">
+    <i class="fas fa-circle-exclamation"></i>
+    <span id="validation-text"></span>
+  </div>
+  <div class="bottom-inner">
+    <button id="btn-back" class="btn btn-outline" style="display:none" onclick="goBack()">
+      <i class="fas fa-arrow-left"></i> <span id="btn-back-label">Back</span>
+    </button>
+    <button id="btn-next" class="btn btn-primary" style="display:none" onclick="goNext()">
+      <span id="btn-next-label">Next</span> <i class="fas fa-arrow-right"></i>
+    </button>
+  </div>
+</div>
+
+<button id="scroll-top" onclick="scrollToTop()"><i class="fas fa-chevron-up"></i></button>
+
+<script>
+// ── TRANSLATIONS ──
+const T = {
+  en: {
+    step1:"Select Type",step2:"Answer Questions",step3:"Review & Submit",
+    enumerator_code:"Enumerator Code",pin:"PIN",login:"Login",
+    welcome_back:"Welcome back, {name}!",invalid_creds:"Invalid code or PIN. Please try again.",
+    seed_producers:"Seed Producers",farmer_groups:"Farmers / Farmer Groups",seed_distributors:"Seed Distributors",seed_associations:"Seed Associations / Cooperatives",digital_providers:"Data & Digital Service Providers",
+    farmers:"Farmers / Farmer Groups",agro_dealers:"Seed Distributors",youths:"Data & Digital Service Providers",
+    farmer_desc:"Farmers & farmer group members",
+    agro_desc:"Seed distributors & retail vendors",
+    youth_desc:"Data & digital service providers in agriculture",
+    seed_producer_desc:"Certified seed producers & breeders",
+    seed_association_desc:"Seed associations, cooperatives & apex bodies",
+    select_type:"Who are you interviewing?",
+    next:"Next",back:"Back",submit:"Submit Response",
+    respondent_name:"Full Name",phone:"Phone Number",
+    village:"Village / Location",district:"District / Region",
+    farm_size:"Farm Size (acres)",main_crops:"Main Crops Grown",
+    irrigation:"Access to Irrigation?",yes:"Yes",no:"No",partial:"Partial",
+    challenges:"Key Challenges Faced",
+    pests:"Pests & Diseases",drought:"Drought / Water Stress",
+    market:"Market Access",finance:"Finance & Credit",storage:"Storage & Post-Harvest",
+    training:"Training Received?",
+    business_name:"Business Name",years:"Years in Operation",
+    products:"Products / Services Sold",
+    seeds:"Seeds",fertilizers:"Fertilizers",pesticides:"Pesticides",
+    equipment:"Equipment & Tools",other:"Other",
+    farmers_served:"Farmers Served per Month",supply_challenges:"Supply Chain Challenges",
+    age:"Age (years)",education:"Education Level",
+    primary:"Primary",secondary:"Secondary",certificate:"Certificate",diploma:"Diploma",
+    degree:"Bachelor's Degree",post_grad:"Postgraduate",
+    in_agriculture:"Currently Working in Agriculture?",planning:"Planning To",
+    interests:"Areas of Interest",crop_prod:"Crop Production",livestock:"Livestock & Poultry",
+    agribusiness:"Agribusiness & Trade",technology:"AgriTech",
+    processing:"Food Processing & Value Addition",need_training:"Need Training or Mentorship?",
+    org_name:"Organisation / Company Name",cert_status:"Certified Seed Producer?",
+    prod_volume:"Annual Production Volume (kg)",storage_capacity:"Adequate Storage Capacity?",
+    group_membership:"Member of a Farmer Group?",seed_source:"Main Seed Source",
+    certified_seed:"Certified Seed",saved_seed:"Saved / Farm Seed",distributor:"Seed Distributor / Agro-dealer",cooperative:"Cooperative",
+    cert_stock:"Do you stock certified seeds?",
+    cereals:"Cereals",legumes:"Legumes",vegetables:"Vegetables",roots:"Roots & Tubers",oilseeds:"Oilseeds",
+    member_count:"Number of Members",services_offered:"Services Offered",
+    training:"Training & Capacity Building",certification:"Certification Support",
+    market_linkage:"Market Linkage",advocacy:"Policy & Advocacy",
+    reg_status:"Formally Registered?",in_progress:"In Progress",
+    service_type:"Type of Digital Service",data_collection:"Data Collection",
+    market_info:"Market Price Information",advisory:"Advisory & Extension",
+    traceability:"Seed Traceability",e_commerce:"E-Commerce Platform",
+    users_count:"Active Users / Farmers Reached",connectivity:"Reliable Internet Connectivity?",
+    required:"Please complete all required fields.",select_type_err:"Please select a respondent type.",
+    success_title:"Response Saved!",success_msg:"Your response has been saved securely. Thank you for your contribution.",
+    confidential:"Your data is confidential and used for agricultural development",
+    submitting:"Saving response…",response_saved:"Response saved successfully!",
+    review:"Review & Submit",enumerator:"Enumerator",respondent_type:"Respondent Type",
+    new_response:"New Response",export_json:"Export My Data",sync_now:"Sync Now",
+    online:"Online",offline:"Offline",synced:"All Synced",pending:"Pending",
+    install_title:"Install AgriSurvey",install_desc:"Add to home screen for offline use",
+    install:"Install",later:"Later",select_option:"Select…",
+    total_responses:"Total Responses",new_survey:"Survey",my_dashboard:"Dashboard",
+    admin_metrics:"Admin",my_data:"Data",total_interviews:"Interviews",
+    avg_per_day:"Today",weekly_trend:"7-Day Trend",recent_activity:"Recent Activity",
+    by_respondent_type:"By Type",top_performers:"Top Performers",
+    this_week:"This Week",total_team:"Team Size",pending_sync:"Pending Sync",
+    export_all_data:"Export All Data",clear_all_data:"Clear All Data",
+    are_you_sure:"Are you sure?",no_data:"No data yet — start collecting!",
+    farmer:"Farmer / Farmer Group",agro_dealer:"Seed Distributor",youth:"Data & Digital Provider",
+    seed_producer:"Seed Producer",seed_association:"Seed Association / Cooperative",
+    collect_nav:"Collect",analyse_nav:"Analyse",login_hint:"Log in to access the app",
+    new_survey_btn:"New Survey",
+    survey_sub:"Collect new responses",admin_sub:"Team overview & integrations",data_sub:"All collected responses",
+    app_title:"AgriSurvey Mali",app_sub:"Agricultural Survey Platform",
+    gps_ok:"GPS OK",gps_watching:"Getting GPS…",gps_denied:"GPS denied",gps_unavailable:"No GPS",gps_idle:"GPS…",
+    users_refreshed:"Users refreshed from Sheets",set_gas_first:"Set your GAS URL first",
+    offline_no_refresh:"You are offline — cannot refresh users",refreshing_users:"Refreshing users…",
+    responses_synced_sheets:"{n} responses synced from Sheets",
+    synced_ok:"{n} response synced",synced_ok_plural:"{n} responses synced",
+    pending_retry:"{n} pending — retry when online",
+    exported:"{n} responses exported",all_cleared:"All data cleared.",
+    installed:"AgriSurvey installed!",installing:"Installing AgriSurvey…",
+    synced_bg:"{n} response synced in background",synced_bg_plural:"{n} responses synced in background",
+    pull_data:"Pull All Data",
+    pull_pulling:"Pulling data…",pull_ok:"{n} responses loaded",pull_failed:"Pull failed — showing cached data",
+    gas_hardcoded:"GAS URL is hardcoded. Refreshing users & syncing…",
+    gas_no_url:"No URL configured yet.",gas_testing:"Testing connection…",
+    gas_ok:"Connection OK.",gas_failed:"Could not reach the URL.",
+    gps_no_location:"GPS location not yet available. Submit without location? (You can still sync later)",
+    gps_location_recorded:"Location will be attached to this submission",
+    gps_no_fix:"No location — will submit without GPS",
+    gps_slow:"GPS is taking longer than usual. Offline cold-start can take several minutes — the fix will appear when ready.",
+    gps_accuracy_good:"Good accuracy",gps_accuracy_ok:"Moderate accuracy",gps_accuracy_poor:"Low accuracy — move outdoors"
+  },
+  fr: {
+    step1:"Choisir le type",step2:"Répondre",step3:"Vérifier & Envoyer",
+    enumerator_code:"Code enquêteur",pin:"Code PIN",login:"Connexion",
+    welcome_back:"Bon retour, {name}!",invalid_creds:"Code ou PIN invalide.",
+    seed_producers:"Producteurs de Semences",farmer_groups:"Agriculteurs / Groupements d'Agriculteurs",seed_distributors:"Distributeurs de Semences",seed_associations:"Associations / Coopératives Semencières",digital_providers:"Fournisseurs de Services Numériques",
+    farmers:"Agriculteurs / Groupements",agro_dealers:"Distributeurs de Semences",youths:"Services Numériques",
+    farmer_desc:"Agriculteurs et membres de groupements",
+    agro_desc:"Distributeurs et revendeurs de semences",
+    youth_desc:"Fournisseurs de données et services numériques agricoles",
+    seed_producer_desc:"Producteurs et sélectionneurs de semences certifiés",
+    seed_association_desc:"Associations, coopératives et structures faîtières semencières",
+    select_type:"Qui interviewez-vous?",
+    next:"Suivant",back:"Retour",submit:"Envoyer",
+    respondent_name:"Nom complet",phone:"Téléphone",
+    village:"Village / Localité",district:"District / Région",
+    farm_size:"Superficie (acres)",main_crops:"Cultures principales",
+    irrigation:"Accès à l'irrigation?",yes:"Oui",no:"Non",partial:"Partiel",
+    challenges:"Défis principaux",
+    pests:"Ravageurs & maladies",drought:"Sécheresse / Stress hydrique",
+    market:"Accès au marché",finance:"Financement",storage:"Stockage",
+    training:"Formation reçue?",
+    business_name:"Nom de l'entreprise",years:"Années d'activité",
+    products:"Produits / Services vendus",
+    seeds:"Semences",fertilizers:"Engrais",pesticides:"Pesticides",
+    equipment:"Équipement",other:"Autre",
+    farmers_served:"Agriculteurs servis / mois",supply_challenges:"Défis d'approvisionnement",
+    age:"Âge (années)",education:"Niveau d'études",
+    primary:"Primaire",secondary:"Secondaire",certificate:"Certificat",diploma:"Diplôme",
+    degree:"Licence",post_grad:"Master / Doctorat",
+    in_agriculture:"Actuellement dans l'agriculture?",planning:"En projet",
+    interests:"Domaines d'intérêt",crop_prod:"Production végétale",livestock:"Élevage",
+    agribusiness:"Agrobusiness",technology:"AgriTech",
+    processing:"Transformation alimentaire",need_training:"Besoin de formation?",
+    org_name:"Nom de l'organisation / entreprise",cert_status:"Producteur de semences certifié?",
+    prod_volume:"Volume de production annuel (kg)",storage_capacity:"Capacité de stockage adéquate?",
+    group_membership:"Membre d'un groupement d'agriculteurs?",seed_source:"Source principale de semences",
+    certified_seed:"Semences certifiées",saved_seed:"Semences de ferme",distributor:"Distributeur / Négociant",cooperative:"Coopérative",
+    cert_stock:"Stockez-vous des semences certifiées?",
+    cereals:"Céréales",legumes:"Légumineuses",vegetables:"Légumes",roots:"Racines & tubercules",oilseeds:"Oléagineux",
+    member_count:"Nombre de membres",services_offered:"Services offerts",
+    training:"Formation & renforcement des capacités",certification:"Appui à la certification",
+    market_linkage:"Accès aux marchés",advocacy:"Plaidoyer & politique",
+    reg_status:"Formellement enregistré?",in_progress:"En cours",
+    service_type:"Type de service numérique",data_collection:"Collecte de données",
+    market_info:"Information sur les prix du marché",advisory:"Conseil & vulgarisation",
+    traceability:"Traçabilité des semences",e_commerce:"Plateforme e-commerce",
+    users_count:"Utilisateurs actifs / agriculteurs atteints",connectivity:"Connectivité internet fiable?",
+    required:"Veuillez compléter tous les champs.",select_type_err:"Sélectionnez un type.",
+    success_title:"Réponse enregistrée!",success_msg:"Votre réponse a été sauvegardée. Merci.",
+    confidential:"Vos données sont confidentielles",
+    submitting:"Enregistrement…",response_saved:"Réponse enregistrée!",
+    review:"Vérifier & Envoyer",enumerator:"Enquêteur",respondent_type:"Type de répondant",
+    new_response:"Nouvelle réponse",export_json:"Exporter mes données",sync_now:"Synchroniser",
+    online:"En ligne",offline:"Hors ligne",synced:"Synchronisé",pending:"En attente",
+    install_title:"Installer AgriSurvey",install_desc:"Ajouter à l'écran d'accueil",
+    install:"Installer",later:"Plus tard",select_option:"Sélectionner…",
+    total_responses:"Total réponses",new_survey:"Enquête",my_dashboard:"Tableau de bord",
+    admin_metrics:"Admin",my_data:"Données",total_interviews:"Entretiens",
+    avg_per_day:"Aujourd'hui",weekly_trend:"Tendance 7 jours",recent_activity:"Activité récente",
+    by_respondent_type:"Par type",top_performers:"Meilleurs",
+    this_week:"Cette semaine",total_team:"Équipe",pending_sync:"En attente",
+    export_all_data:"Exporter tout",clear_all_data:"Effacer tout",
+    are_you_sure:"Êtes-vous sûr?",no_data:"Pas encore de données!",
+    farmer:"Agriculteur / Groupement",agro_dealer:"Distributeur de Semences",youth:"Service Numérique",
+    seed_producer:"Producteur de Semences",seed_association:"Association / Coopérative",
+    collect_nav:"Collecte",analyse_nav:"Analyse",login_hint:"Connectez-vous pour accéder à l'app",
+    new_survey_btn:"Nouvelle enquête",
+    survey_sub:"Collecter de nouvelles réponses",admin_sub:"Vue d'ensemble de l'équipe",data_sub:"Toutes les réponses collectées",
+    app_title:"AgriSurvey Mali",app_sub:"Plateforme d'enquête agricole",
+    gps_ok:"GPS OK",gps_watching:"Acquisition GPS…",gps_denied:"GPS refusé",gps_unavailable:"Pas de GPS",gps_idle:"GPS…",
+    users_refreshed:"Utilisateurs mis à jour depuis Sheets",set_gas_first:"Configurez d'abord l'URL GAS",
+    offline_no_refresh:"Hors ligne — impossible de rafraîchir les utilisateurs",refreshing_users:"Actualisation…",
+    responses_synced_sheets:"{n} réponses synchronisées depuis Sheets",
+    synced_ok:"{n} réponse synchronisée",synced_ok_plural:"{n} réponses synchronisées",
+    pending_retry:"{n} en attente — réessayez quand en ligne",
+    exported:"{n} réponses exportées",all_cleared:"Toutes les données effacées.",
+    installed:"AgriSurvey installé !",installing:"Installation en cours…",
+    synced_bg:"{n} réponse synchronisée en arrière-plan",synced_bg_plural:"{n} réponses synchronisées en arrière-plan",
+    pull_data:"Récupérer les données",
+    pull_pulling:"Récupération des données…",pull_ok:"{n} réponses chargées",pull_failed:"Échec — données en cache affichées",
+    gas_hardcoded:"URL GAS intégrée. Actualisation et synchronisation…",
+    gas_no_url:"Aucune URL configurée.",gas_testing:"Test de connexion…",
+    gas_ok:"Connexion OK.",gas_failed:"Impossible d'atteindre l'URL.",
+    gps_no_location:"Localisation GPS non disponible. Soumettre sans position ? (Vous pourrez synchroniser plus tard)",
+    gps_location_recorded:"La position sera enregistrée avec cette soumission",
+    gps_no_fix:"Pas de position — soumission sans GPS",
+    gps_slow:"Le GPS prend plus de temps que d'habitude. Le démarrage à froid hors ligne peut prendre plusieurs minutes.",
+    gps_accuracy_good:"Bonne précision",gps_accuracy_ok:"Précision modérée",gps_accuracy_poor:"Faible précision — déplacez-vous à l'extérieur"
+  }
+};
+
+// ── CONFIG ──
+const GAS_URL = "https://script.google.com/macros/s/AKfycbxpz1NlVUNOhxRlrkUdzppN34SHwqOaCGmhl2kR92iooswpiDm8NKBVkebuJqKHuaPk/exec"; // hardcoded — change only if you redeploy
+
+// ── STATE ──
+let lang = localStorage.getItem('lang') || 'fr';
+let step = 0, tab = 'survey';
+const STEPS = 3;
+let enumerator = null, respondentType = null, answers = {}, charts = {}, pwaPrompt = null;
+
+// ENUMERATORS is now loaded from IndexedDB (populated from Google Sheets).
+// Fallback seed is used only when the DB has never been populated.
+const ENUMERATORS_FALLBACK = [
+  {id:1,code:"AGRA001",name:"Amadou Diallo",    pin:"1234", isAdmin:false,region:"Bamako" },
+  {id:2,code:"AGRA002",name:"Fatoumata Traoré", pin:"1234", isAdmin:false,region:"Sikasso"},
+  {id:3,code:"AGRA003",name:"Moussa Keita",     pin:"1234", isAdmin:false,region:"Mopti"  },
+  {id:4,code:"AGRA004",name:"Aminata Coulibaly",pin:"1234", isAdmin:false,region:"Ségou"  },
+  {id:5,code:"ADMIN001",name:"Oumar Sidibé",    pin:"admin",isAdmin:true, region:"Bamako" }
+];
+let ENUMERATORS = [...ENUMERATORS_FALLBACK]; // live reference, updated after DB load
+
+// ════════════════════════════════════════════════
+//  IndexedDB — single shared DB for the whole app
+// ════════════════════════════════════════════════
+let _db = null;
+function openAppDB() {
+  if (_db) return Promise.resolve(_db);
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('AgriSurveyDB', 1);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      // responses: all submitted responses (id = primary key)
+      if (!db.objectStoreNames.contains('responses'))
+        db.createObjectStore('responses', { keyPath: 'id' });
+      // queue: responses pending sync (same shape, id PK)
+      if (!db.objectStoreNames.contains('queue'))
+        db.createObjectStore('queue', { keyPath: 'id' });
+      // config: key-value store (gas_url, lang, pwa_dismissed…)
+      if (!db.objectStoreNames.contains('config'))
+        db.createObjectStore('config', { keyPath: 'key' });
+      // users: cached enumerator list from Google Sheets
+      if (!db.objectStoreNames.contains('users'))
+        db.createObjectStore('users', { keyPath: 'key' });
+    };
+    req.onsuccess = () => { _db = req.result; resolve(_db); };
+    req.onerror  = () => reject(req.error);
+  });
+}
+
+// Generic IDB helpers
+async function idbGet(store, key) {
+  const db = await openAppDB();
+  return new Promise((res, rej) => {
+    const req = db.transaction(store,'readonly').objectStore(store).get(key);
+    req.onsuccess = () => res(req.result);
+    req.onerror   = () => rej(req.error);
+  });
+}
+async function idbPut(store, value) {
+  const db = await openAppDB();
+  return new Promise((res, rej) => {
+    const req = db.transaction(store,'readwrite').objectStore(store).put(value);
+    req.onsuccess = () => res();
+    req.onerror   = () => rej(req.error);
+  });
+}
+async function idbGetAll(store) {
+  const db = await openAppDB();
+  return new Promise((res, rej) => {
+    const req = db.transaction(store,'readonly').objectStore(store).getAll();
+    req.onsuccess = () => res(req.result || []);
+    req.onerror   = () => rej(req.error);
+  });
+}
+async function idbDelete(store, key) {
+  const db = await openAppDB();
+  return new Promise((res, rej) => {
+    const req = db.transaction(store,'readwrite').objectStore(store).delete(key);
+    req.onsuccess = () => res();
+    req.onerror   = () => rej(req.error);
+  });
+}
+async function idbClear(store) {
+  const db = await openAppDB();
+  return new Promise((res, rej) => {
+    const req = db.transaction(store,'readwrite').objectStore(store).clear();
+    req.onsuccess = () => res();
+    req.onerror   = () => rej(req.error);
+  });
+}
+async function idbGetConfig(key) {
+  const r = await idbGet('config', key);
+  return r ? r.value : null;
+}
+async function idbSetConfig(key, value) {
+  return idbPut('config', { key, value });
+}
+
+// ════════════════════════════════════════════════
+//  USER MANAGEMENT — Google Sheets → IndexedDB cache
+// ════════════════════════════════════════════════
+const USERS_CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours in ms
+
+async function loadUsers() {
+  // 1. Try IndexedDB cache first (always fast, works offline)
+  const cached = await idbGet('users', 'enumerators');
+  if (cached && cached.data && cached.data.length > 0) {
+    ENUMERATORS = cached.data;
+    // Refresh in background if stale and online
+    if (navigator.onLine && Date.now() - (cached.fetchedAt || 0) > USERS_CACHE_TTL) {
+      refreshUsersFromSheets().catch(() => {}); // silent background refresh
+    }
+    return;
+  }
+  // 2. No cache — try fetching from Sheets
+  if (navigator.onLine) {
+    await refreshUsersFromSheets();
+  }
+  // 3. Ultimate fallback: hardcoded seed
+  if (ENUMERATORS.length === 0) ENUMERATORS = [...ENUMERATORS_FALLBACK];
+}
+
+async function refreshUsersFromSheets() {
+  const gasUrl = GAS_URL;
+  if (!gasUrl) return; // URL not configured yet
+  try {
+    const res = await fetch(`${gasUrl}?action=users`, { method: 'GET', mode: 'cors' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (json.status === 'ok' && Array.isArray(json.users) && json.users.length > 0) {
+      ENUMERATORS = json.users;
+      await idbPut('users', { key: 'enumerators', data: json.users, fetchedAt: Date.now() });
+      showToast('👥 '+t('users_refreshed'), 'success');
+    }
+  } catch(e) {
+    console.warn('Could not refresh users from Sheets:', e);
+  }
+}
+
+async function manualRefreshUsers() {
+  const gasUrl = GAS_URL;
+  if (!gasUrl) { showToast('⚠️ '+t('set_gas_first'), 'warn'); return; }
+  if (!navigator.onLine) { showToast('⚠️ '+t('offline_no_refresh'), 'warn'); return; }
+  showToast('🔄 '+t('refreshing_users'), 'info');
+  await refreshUsersFromSheets();
+  renderCurrentView(); // re-render admin so user list updates
+}
+
+// ════════════════════════════════════════════════
+//  RESPONSES PULL — Google Sheets → IndexedDB
+//  Source of truth is Sheets. On login & on online,
+//  we fetch all responses, merge with any local-only
+//  (unsynced) ones, deduplicate by id, and store back.
+// ════════════════════════════════════════════════
+const RESPONSES_PULL_TTL = 5 * 60 * 1000; // re-pull if cache older than 5 min
+let _isPulling = false;
+
+async function pullResponsesFromSheets(showUI = false) {
+  if (_isPulling) return;
+  if (!navigator.onLine) return;
+
+  // Throttle: skip if pulled very recently (avoids hammering on tab focus)
+  const lastPull = await idbGetConfig('responses_pulled_at').catch(() => null);
+  if (lastPull && Date.now() - Number(lastPull) < RESPONSES_PULL_TTL && !showUI) return;
+
+  _isPulling = true;
+  if (showUI) showPullStatus('pulling');
+
+  try {
+    const res  = await fetch(`${GAS_URL}?action=responses`, { method: 'GET', mode: 'cors' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (json.status !== 'ok' || !Array.isArray(json.responses)) throw new Error('Bad response');
+
+    const sheetsResponses = json.responses;          // all from Sheets (synced:true)
+    const localAll        = await idbGetAll('responses'); // all on this device
+    const localUnsynced   = localAll.filter(r => !r.synced); // not yet pushed to Sheets
+
+    // Merge: Sheets data wins for any shared id; keep local-only unsynced records
+    const merged = new Map();
+    sheetsResponses.forEach(r => merged.set(r.id, r));
+    localUnsynced.forEach(r => { if (!merged.has(r.id)) merged.set(r.id, r); });
+
+    // Write merged set back to IDB, replacing everything
+    await idbClear('responses');
+    for (const r of merged.values()) await idbPut('responses', r);
+
+    await idbSetConfig('responses_pulled_at', String(Date.now()));
+
+    if (showUI) {
+      showPullStatus('ok', merged.size);
+      showToast('📊 '+t('responses_synced_sheets',{n:merged.size}), 'success');
+    }
+    return merged.size;
+  } catch(err) {
+    console.warn('pullResponsesFromSheets failed:', err);
+    if (showUI) showPullStatus('error');
+  } finally {
+    _isPulling = false;
+  }
+}
+
+function showPullStatus(state, count) {
+  const map = {
+    pulling: ['warn', `<i class="fas fa-rotate fa-spin"></i> ${t('pull_pulling')}`],
+    ok:      ['ok',   `<i class="fas fa-check-circle"></i> ${t('pull_ok',{n:count})}`],
+    error:   ['bad',  `<i class="fas fa-triangle-exclamation"></i> ${t('pull_failed')}`]
+  };
+  const [cls, html2] = map[state] || ['bad', state];
+  ['pull-status','pull-status-mob'].forEach(pid => {
+    const el = document.getElementById(pid);
+    if (!el) return;
+    el.className = `pull-status-pill ${cls}`;
+    el.innerHTML = html2;
+    el.style.display = 'flex';
+    if (state === 'ok') setTimeout(() => { el.style.display = 'none'; }, 4000);
+  });
+}
+
+
+const QUESTIONS = {
+  seed_producer:[
+    {key:"respondent_name",   label:"respondent_name",   type:"text",     icon:"fa-user",           required:true },
+    {key:"phone",             label:"phone",             type:"tel",      icon:"fa-phone",          required:true },
+    {key:"village",           label:"village",           type:"text",     icon:"fa-location-dot",   required:true },
+    {key:"district",          label:"district",          type:"text",     icon:"fa-map",            required:true },
+    {key:"org_name",          label:"org_name",          type:"text",     icon:"fa-building",       required:true },
+    {key:"years",             label:"years",             type:"number",   icon:"fa-calendar",       required:true },
+    {key:"seed_types",        label:"seed_types",        type:"checkbox", options:["cereals","legumes","vegetables","roots","oilseeds","other"], required:true },
+    {key:"cert_status",       label:"cert_status",       type:"radio",    options:["yes","no","in_progress"], required:true },
+    {key:"prod_volume",       label:"prod_volume",       type:"number",   icon:"fa-weight-hanging",  required:true },
+    {key:"storage_capacity",  label:"storage_capacity",  type:"radio",    options:["yes","no","partial"], required:true },
+    {key:"challenges",        label:"challenges",        type:"textarea", icon:"fa-comment",         required:false}
+  ],
+  farmer_group:[
+    {key:"respondent_name",   label:"respondent_name",   type:"text",     icon:"fa-user",           required:true },
+    {key:"phone",             label:"phone",             type:"tel",      icon:"fa-phone",          required:true },
+    {key:"village",           label:"village",           type:"text",     icon:"fa-location-dot",   required:true },
+    {key:"district",          label:"district",          type:"text",     icon:"fa-map",            required:true },
+    {key:"farm_size",         label:"farm_size",         type:"number",   icon:"fa-ruler-combined", required:true },
+    {key:"main_crops",        label:"main_crops",        type:"text",     icon:"fa-seedling",       required:true },
+    {key:"group_membership",  label:"group_membership",  type:"radio",    options:["yes","no"],      required:true },
+    {key:"seed_source",       label:"seed_source",       type:"checkbox", options:["certified_seed","saved_seed","distributor","cooperative","other"], required:true },
+    {key:"irrigation",        label:"irrigation",        type:"radio",    options:["yes","no","partial"], required:true },
+    {key:"challenges",        label:"challenges",        type:"checkbox", options:["pests","drought","market","finance","storage"], required:false },
+    {key:"training",          label:"training",          type:"radio",    options:["yes","no"],      required:true }
+  ],
+  seed_distributor:[
+    {key:"respondent_name",   label:"respondent_name",   type:"text",     icon:"fa-user",           required:true },
+    {key:"phone",             label:"phone",             type:"tel",      icon:"fa-phone",          required:true },
+    {key:"village",           label:"village",           type:"text",     icon:"fa-location-dot",   required:true },
+    {key:"district",          label:"district",          type:"text",     icon:"fa-map",            required:true },
+    {key:"business_name",     label:"business_name",     type:"text",     icon:"fa-store",          required:true },
+    {key:"years",             label:"years",             type:"number",   icon:"fa-calendar",       required:true },
+    {key:"seed_types",        label:"seed_types",        type:"checkbox", options:["cereals","legumes","vegetables","roots","oilseeds","other"], required:true },
+    {key:"farmers_served",    label:"farmers_served",    type:"number",   icon:"fa-users",          required:true },
+    {key:"supply_challenges", label:"supply_challenges", type:"textarea", icon:"fa-comment",        required:false},
+    {key:"cert_stock",        label:"cert_stock",        type:"radio",    options:["yes","no","partial"], required:true }
+  ],
+  seed_association:[
+    {key:"respondent_name",   label:"respondent_name",   type:"text",     icon:"fa-user",           required:true },
+    {key:"phone",             label:"phone",             type:"tel",      icon:"fa-phone",          required:true },
+    {key:"org_name",          label:"org_name",          type:"text",     icon:"fa-building",       required:true },
+    {key:"district",          label:"district",          type:"text",     icon:"fa-map",            required:true },
+    {key:"member_count",      label:"member_count",      type:"number",   icon:"fa-users",          required:true },
+    {key:"years",             label:"years",             type:"number",   icon:"fa-calendar",       required:true },
+    {key:"services_offered",  label:"services_offered",  type:"checkbox", options:["training","certification","market_linkage","finance","storage","advocacy"], required:true },
+    {key:"reg_status",        label:"reg_status",        type:"radio",    options:["yes","no","in_progress"], required:true },
+    {key:"challenges",        label:"challenges",        type:"textarea", icon:"fa-comment",        required:false}
+  ],
+  digital_provider:[
+    {key:"respondent_name",   label:"respondent_name",   type:"text",     icon:"fa-user",           required:true },
+    {key:"phone",             label:"phone",             type:"tel",      icon:"fa-phone",          required:true },
+    {key:"org_name",          label:"org_name",          type:"text",     icon:"fa-building",       required:true },
+    {key:"district",          label:"district",          type:"text",     icon:"fa-map",            required:true },
+    {key:"service_type",      label:"service_type",      type:"checkbox", options:["data_collection","market_info","advisory","traceability","e_commerce","other"], required:true },
+    {key:"years",             label:"years",             type:"number",   icon:"fa-calendar",       required:true },
+    {key:"users_count",       label:"users_count",       type:"number",   icon:"fa-users",          required:true },
+    {key:"connectivity",      label:"connectivity",      type:"radio",    options:["yes","no","partial"], required:true },
+    {key:"challenges",        label:"challenges",        type:"textarea", icon:"fa-comment",        required:false}
+  ]
+};
+
+// Map respondentType id → translation key for display
+const TYPE_LABEL_KEY = {
+  seed_producer:   'seed_producers',
+  farmer_group:    'farmer_groups',
+  seed_distributor:'seed_distributors',
+  seed_association:'seed_associations',
+  digital_provider:'digital_providers'
+};
+
+// Icon map for analytics views
+const TYPE_ICON = {
+  seed_producer:   'fa-seedling',
+  farmer_group:    'fa-tractor',
+  seed_distributor:'fa-store',
+  seed_association:'fa-handshake',
+  digital_provider:'fa-laptop-code'
+};
+
+// Colors for charts
+const TYPE_COLOR = {
+  seed_producer:   '#2a8c52',
+  farmer_group:    '#3a6fd8',
+  seed_distributor:'#e67e22',
+  seed_association:'#8b3dc4',
+  digital_provider:'#00838f'
+};
+
+// ── UTILITIES ──
+const t = (key,p={}) => {
+  let s = T[lang][key] || T.en[key] || key;
+  Object.keys(p).forEach(k => s = s.replace(`{${k}}`,p[k]));
+  return s;
+};
+const isDesktop = () => window.innerWidth >= 900;
+const mc = () => isDesktop() ? document.getElementById('desk-content') : document.getElementById('main-content');
+
+// ── STORAGE (IndexedDB-backed, async) ──
+// In-memory queue length cache so updateSyncUI stays synchronous
+let _queueLen = 0;
+
+async function getResponses(){ return idbGetAll('responses') }
+async function saveResponse(r){ await idbPut('responses', r) }
+async function getQueue(){ return idbGetAll('queue') }
+async function addQueue(r){ await idbPut('queue', r); _queueLen++; }
+async function removeFromQueue(id){ await idbDelete('queue', id); _queueLen = Math.max(0, _queueLen-1); }
+async function clearQueue(){ await idbClear('queue'); _queueLen = 0; }
+async function byEnumerator(id){ const all = await getResponses(); return all.filter(r => r.enumeratorId===id) }
+async function markSynced(id){
+  const r = await idbGet('responses', id);
+  if(r){ r.synced = true; await idbPut('responses', r); }
+}
+// Refresh in-memory _queueLen from DB (called on init)
+async function syncQueueLen(){ const q = await getQueue(); _queueLen = q.length; }
+const queueLen = () => _queueLen;
+
+// ── SYNC ──
+let isSyncing = false;
+async function syncQueue(){
+  const url = GAS_URL || '';
+  if(!url || !navigator.onLine || isSyncing) return;
+  const queue = await getQueue();
+  if(queue.length === 0) return;
+  isSyncing = true; setSyncSpinner(true);
+  let ok = 0;
+  for(const resp of queue){
+    try{
+      await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(resp)});
+      await markSynced(resp.id);
+      await removeFromQueue(resp.id);
+      ok++;
+    } catch{ /* leave in queue */ }
+  }
+  isSyncing = false; setSyncSpinner(false); updateSyncUI();
+  if(ok > 0) showToast('✅ '+(ok>1?t('synced_ok_plural',{n:ok}):t('synced_ok',{n:ok})),'success');
+  const remaining = _queueLen;
+  if(remaining > 0) showToast('⚠️ '+t('pending_retry',{n:remaining}),'warn');
+  // Register background sync for the SW to retry later
+  if('serviceWorker' in navigator && 'SyncManager' in window){
+    const reg = await navigator.serviceWorker.ready;
+    reg.sync.register('agrisurvey-sync').catch(()=>{});
+  }
+}
+function setSyncSpinner(on){
+  ['mob','desk','desktop'].forEach(id=>{
+    const pill=document.getElementById(`sync-pill-${id}`);
+    const dot =document.getElementById(`sync-dot-${id}`);
+    const txt =document.getElementById(`sync-text-${id}`);
+    if(!pill) return;
+    if(on){ pill.className='sync-pill warn'; dot.className='sync-dot warn'; txt.innerHTML='<i class="fas fa-rotate fa-spin" style="font-size:10px"></i> '+t('submitting') }
+  });
+}
+setInterval(()=>{ if(navigator.onLine && queueLen()>0) syncQueue() }, 60000);
+
+function updateSyncUI(){
+  const q = queueLen();
+  const setState=(pillId,dotId,txtId)=>{
+    const pill=document.getElementById(pillId),dot=document.getElementById(dotId),txt=document.getElementById(txtId);
+    if(!pill) return;
+    if(q>0){ pill.className='sync-pill warn'; dot.className='sync-dot warn'; txt.textContent=`${q} ${t('pending')}` }
+    else if(navigator.onLine){ pill.className='sync-pill ok'; dot.className='sync-dot ok'; txt.textContent=t('online') }
+    else{ pill.className='sync-pill bad'; dot.className='sync-dot bad'; txt.textContent=t('offline') }
+  };
+  setState('sync-pill-mob','sync-dot-mob','sync-text-mob');
+  setState('sync-pill-desk','sync-dot-desk','sync-text-desk');
+  setState('sync-pill-desktop','sync-dot-desktop','sync-text-desktop');
+}
+
+// ── LANGUAGE ──
+function setLanguage(l){
+  lang=l; idbSetConfig('lang',l).catch(()=>localStorage.setItem('lang',l));
+  ['btn-en','btn-fr','btn-en-desk','btn-fr-desk'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    el.classList.toggle('active',(id.includes('en')&&l==='en')||(id.includes('fr')&&l==='fr'));
+  });
+  // ── Update static HTML nodes that aren't re-rendered by renderCurrentView ──
+  const patch = {
+    'pwa-banner-title':      t('install_title'),
+    'pwa-banner-desc':       t('install_desc'),
+    'pwa-dismiss-btn':       t('later'),
+    'nav-section-collect':   t('collect_nav'),
+    'nav-section-analyse':   t('analyse_nav'),
+    'dnav-survey-label':     t('new_survey'),
+    'dnav-dashboard-label':  t('my_dashboard'),
+    'dnav-admin-label':      t('admin_metrics'),
+    'dnav-data-label':       t('my_data'),
+    'desk-login-hint-text':  t('login_hint'),
+    'desk-new-btn-label':    t('new_survey_btn'),
+    'mnav-survey-label':     t('new_survey'),
+    'mnav-dashboard-label':  t('my_dashboard'),
+    'mnav-admin-label':      t('admin_metrics'),
+    'mnav-data-label':       t('my_data'),
+    'btn-back-label':        t('back'),
+    'btn-next-label':        t('next'),
+    'desk-title':            t('app_title'),
+    'desk-sub':              t('app_sub'),
+    'step-label':            t('step1'),
+  };
+  Object.entries(patch).forEach(([id, text]) => {
+    const el = document.getElementById(id);
+    if(el) el.textContent = text;
+  });
+  // Sync pill texts (Offline/Online etc.) are updated by updateSyncUI below
+  renderCurrentView();
+  updateSyncUI();
+}
+
+// ── PROGRESS (mobile only) ──
+function updateProgress(){
+  const pct=Math.round(((step+1)/STEPS)*100);
+  const pf=document.getElementById('progress-fill');
+  const pp=document.getElementById('progress-pct');
+  if(pf) pf.style.width=pct+'%';
+  if(pp) pp.textContent=pct+'%';
+  const labels=[t('step1'),t('step2'),t('step3')];
+  const sl=document.getElementById('step-label');
+  if(sl) sl.textContent=labels[step]||'';
+  const dots=document.getElementById('step-dots');
+  if(dots){ dots.innerHTML='';
+    for(let i=0;i<STEPS;i++){
+      const d=document.createElement('div');
+      d.className=`step-dot ${i===step?'active':i<step?'done':''}`;
+      if(i<step) d.onclick=()=>{step=i;renderCurrentView()};
+      dots.appendChild(d);
+    }
+  }
+}
+
+// ── NAV HIGHLIGHT ──
+function highlightNav(){
+  // Desktop nav
+  ['survey','dashboard','admin','data'].forEach(name=>{
+    const el=document.getElementById(`dnav-${name}`);
+    if(el) el.classList.toggle('active', name===tab);
+  });
+  // Mobile nav
+  ['survey','dashboard','admin','data'].forEach(name=>{
+    const el=document.getElementById(`mnav-${name}`);
+    if(el) el.classList.toggle('active', name===tab);
+  });
+}
+
+// ── TOPBAR ──
+function updateTopbar(){
+  const titles={
+    survey:   [t('new_survey'),    t('survey_sub')],
+    dashboard:[t('my_dashboard'),  enumerator?enumerator.name+' · '+enumerator.region:''],
+    admin:    [t('admin_metrics'), t('admin_sub')],
+    data:     [t('my_data'),       t('data_sub')]
+  };
+  const [title,sub]=titles[tab]||['AgriSurvey Mali',''];
+  const te=document.getElementById('desk-title');
+  const se=document.getElementById('desk-sub');
+  const nb=document.getElementById('desk-new-btn');
+  if(te) te.textContent=title;
+  if(se) se.textContent=sub;
+  if(nb) nb.style.display=(tab!=='survey'&&enumerator)?'flex':'none';
+}
+
+// ── ROUTING ──
+async function renderCurrentView(){
+  if(!enumerator){ await renderLogin(); return; }
+  highlightNav();
+  updateTopbar();
+  if(tab==='survey') updateProgress();
+  const bb=document.getElementById('bottom-bar');
+  const db=document.getElementById('desk-bottom');
+  if(bb) bb.style.display=(tab==='survey')?'block':'none';
+  if(db) db.style.display=(tab==='survey')?'block':'none';
+  if(tab==='survey')         renderSurvey();
+  else if(tab==='dashboard') await renderDashboard();
+  else if(tab==='admin'&&enumerator.isAdmin) await renderAdmin();
+  else if(tab==='data')      await renderData();
+  else renderSurvey();
+}
+
+function switchTab(t_){
+  tab=t_; step=0; respondentType=null; answers={};
+  renderCurrentView();
+}
+
+// ── VALIDATION ──
+function showValidation(msg){
+  // mobile
+  const b=document.getElementById('validation-banner');
+  const vt=document.getElementById('validation-text');
+  if(b&&vt){ vt.textContent=msg; b.style.display='flex'; setTimeout(()=>b.style.display='none',3500) }
+  // desktop
+  const dv=document.getElementById('desk-validation');
+  if(dv){ dv.textContent=msg; dv.style.display='flex'; dv.style.color='var(--red)'; dv.style.fontSize='13px'; dv.style.fontWeight='500'; setTimeout(()=>dv.style.display='none',3500) }
+}
+
+// ── NAV BUTTONS ──
+function setNavBtns(back,next,nextHtml){
+  // mobile
+  const bb=document.getElementById('btn-back'),bn=document.getElementById('btn-next');
+  if(bb) bb.style.display=back?'flex':'none';
+  if(bn){ bn.style.display=next?'flex':'none'; if(nextHtml) bn.innerHTML=nextHtml; bn.onclick=goNext }
+  // desktop
+  const dbb=document.getElementById('desk-btn-back'),dbn=document.getElementById('desk-btn-next');
+  if(dbb) dbb.style.display=back?'flex':'none';
+  if(dbn){ dbn.style.display=next?'flex':'none'; if(nextHtml) dbn.innerHTML=nextHtml; dbn.onclick=goNext }
+}
+
+// ── TOAST ──
+function showToast(msg,type='info'){
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  const icon={success:'fa-check-circle',error:'fa-times-circle',warn:'fa-exclamation-triangle',info:'fa-info-circle'}[type]||'fa-info-circle';
+  el.innerHTML=`<i class="fas ${icon}"></i> ${msg}`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.style.opacity='0',2700);
+  setTimeout(()=>el.remove(),3000);
+}
+
+const showOverlay=msg=>{ document.getElementById('overlay-text').textContent=msg; document.getElementById('overlay').style.display='flex' };
+const hideOverlay=()=>{ document.getElementById('overlay').style.display='none' };
+function scrollToTop(){ const c=mc(); if(c) c.scrollTo({top:0,behavior:'smooth'}); window.scrollTo({top:0,behavior:'smooth'}) }
+// ════════════════════════════════════════════════
+//  GPS MODULE — warm on login, accurate at submit
+// ════════════════════════════════════════════════
+let _gpsCache = null;         // last known good fix {lat,lng,accuracy,timestamp}
+let _gpsWatcher = null;       // watchPosition id
+let _gpsStatus = 'idle';      // idle | watching | ok | denied | unavailable
+let _gpsErrCount = 0;         // consecutive error counter for backoff
+let _gpsSlowTimer = null;     // timer to show "cold-start" hint after 30s
+
+// Called right after login — starts watching in background so we have a fix ready
+function startGPSWatcher() {
+  if (!navigator.geolocation) { _gpsStatus = 'unavailable'; updateGPSIndicator(); return; }
+  if (_gpsWatcher !== null) return; // already watching
+
+  _gpsStatus = 'watching';
+  _gpsErrCount = 0;
+
+  // Show cold-start hint after 30s with no fix (common offline)
+  _gpsSlowTimer = setTimeout(() => {
+    if (_gpsStatus === 'watching') showToast('📡 ' + t('gps_slow'), 'info');
+  }, 30000);
+
+  _gpsWatcher = navigator.geolocation.watchPosition(
+    pos => {
+      _gpsErrCount = 0;
+      if (_gpsSlowTimer) { clearTimeout(_gpsSlowTimer); _gpsSlowTimer = null; }
+      _gpsCache = {
+        lat:      parseFloat(pos.coords.latitude.toFixed(6)),
+        lng:      parseFloat(pos.coords.longitude.toFixed(6)),
+        accuracy: Math.round(pos.coords.accuracy),
+        timestamp: new Date().toISOString()
+      };
+      _gpsStatus = 'ok';
+      updateGPSIndicator();
+    },
+    err => {
+      if (err.code === err.PERMISSION_DENIED) {
+        // User denied — stop immediately, never ask again this session
+        if (_gpsSlowTimer) { clearTimeout(_gpsSlowTimer); _gpsSlowTimer = null; }
+        _gpsStatus = 'denied';
+        stopGPSWatcher();
+        updateGPSIndicator();
+        return;
+      }
+      // POSITION_UNAVAILABLE (code 2) or TIMEOUT (code 3)
+      _gpsErrCount++;
+      if (err.code === err.POSITION_UNAVAILABLE && _gpsErrCount >= 3) {
+        // Device genuinely cannot determine position (e.g. GPS hardware off)
+        // Only set unavailable if we have no cached fix; otherwise keep 'ok'
+        if (!_gpsCache) _gpsStatus = 'unavailable';
+      }
+      // On TIMEOUT: keep 'watching' — the OS will keep trying
+      updateGPSIndicator();
+    },
+    // maximumAge:0 — always request fresh fix (avoids stale cached fixes)
+    // timeout:60000 — give GPS hardware plenty of time, especially offline cold-start
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 60000 }
+  );
+  updateGPSIndicator();
+}
+
+function stopGPSWatcher() {
+  if (_gpsWatcher !== null) { navigator.geolocation.clearWatch(_gpsWatcher); _gpsWatcher = null; }
+  if (_gpsSlowTimer) { clearTimeout(_gpsSlowTimer); _gpsSlowTimer = null; }
+}
+
+// Returns the best available fix synchronously from cache, or attempts a
+// short one-shot if cache is empty. Never hangs more than 5s at submit time.
+async function getLocation() {
+  if (!navigator.geolocation) return null;
+
+  // Always prefer the cached fix — the watcher keeps it fresh continuously
+  if (_gpsCache) return _gpsCache;
+
+  // No cache yet (watcher hasn't fired) — try a quick one-shot (5s max)
+  // This avoids the previous 20s hang at submit
+  return new Promise(resolve => {
+    const timer = setTimeout(() => resolve(null), 5000); // hard 5s cap
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        clearTimeout(timer);
+        const fix = {
+          lat:      parseFloat(pos.coords.latitude.toFixed(6)),
+          lng:      parseFloat(pos.coords.longitude.toFixed(6)),
+          accuracy: Math.round(pos.coords.accuracy),
+          timestamp: new Date().toISOString()
+        };
+        _gpsCache = fix;
+        _gpsStatus = 'ok';
+        updateGPSIndicator();
+        resolve(fix);
+      },
+      () => { clearTimeout(timer); resolve(null); },
+      { enableHighAccuracy: true, maximumAge: 30000, timeout: 4500 }
+    );
+  });
+}
+
+// GPS indicator shown in survey steps and review screen
+function updateGPSIndicator() {
+  const icons = { ok: '📍', watching: '🔄', denied: '📵', unavailable: '❌', idle: '⏳' };
+  const labels = {
+    ok: _gpsCache ? `GPS ±${_gpsCache.accuracy}m` : t('gps_ok'),
+    watching: t('gps_watching'),
+    denied: t('gps_denied'),
+    unavailable: t('gps_unavailable'),
+    idle: t('gps_idle')
+  };
+  document.querySelectorAll('.gps-indicator').forEach(el => {
+    el.textContent = icons[_gpsStatus] + ' ' + labels[_gpsStatus];
+    el.className = 'gps-indicator gps-' + _gpsStatus;
+  });
+  // Update the review-screen GPS status block if it exists
+  _updateGPSSubmitBlock();
+}
+
+// Updates the richer GPS block on the review/submit screen
+function _updateGPSSubmitBlock() {
+  const block = document.getElementById('gps-submit-status');
+  if (!block) return;
+  const ind = block.querySelector('.gps-indicator');
+  const sub = block.querySelector('.gps-sub');
+  const icons = { ok: '📍', watching: '🔄', denied: '📵', unavailable: '❌', idle: '⏳' };
+  const labels = {
+    ok: _gpsCache ? `GPS ±${_gpsCache.accuracy}m` : t('gps_ok'),
+    watching: t('gps_watching'),
+    denied: t('gps_denied'),
+    unavailable: t('gps_unavailable'),
+    idle: t('gps_idle')
+  };
+  if (ind) { ind.textContent = icons[_gpsStatus] + ' ' + labels[_gpsStatus]; ind.className = 'gps-indicator gps-' + _gpsStatus; }
+  if (sub) {
+    if (_gpsStatus === 'ok' && _gpsCache) {
+      const acc = _gpsCache.accuracy;
+      const qual = acc <= 20 ? t('gps_accuracy_good') : acc <= 100 ? t('gps_accuracy_ok') : t('gps_accuracy_poor');
+      sub.textContent = qual;
+    } else if (_gpsStatus === 'denied' || _gpsStatus === 'unavailable') {
+      sub.textContent = t('gps_no_fix');
+    } else {
+      sub.textContent = t('gps_location_recorded');
+    }
+  }
+}
+
+// ── LOGIN ──
+async function renderLogin(){
+  const allResp=await getResponses();
+  const total=allResp.length, q=queueLen();
+  const html=`
+    <div style="display:flex;align-items:center;justify-content:center;min-height:${isDesktop()?'calc(100vh - 60px)':'auto'}">
+    <div class="card" style="border-radius:var(--radius-xl);overflow:hidden;width:100%;max-width:420px">
+      <div class="login-hero">
+        <div class="login-hero-icon">🌱</div>
+        <h2>AgriSurvey Mali</h2>
+        <p>${t('confidential')}</p>
+      </div>
+      <div class="card-body">
+        <div class="field">
+          <label>${t('enumerator_code')} <span class="req">*</span></label>
+          <div class="input-wrap">
+            <i class="fas fa-id-badge input-icon"></i>
+            <input type="text" id="inp-code" class="no-icon" placeholder="${t('enumerator_code')}"
+              style="padding-left:40px" autocomplete="off" autocapitalize="characters"
+              onkeydown="if(event.key==='Enter')document.getElementById('inp-pin').focus()">
+          </div>
+        </div>
+        <div class="field">
+          <label>${t('pin')} <span class="req">*</span></label>
+          <div class="input-wrap">
+            <i class="fas fa-lock input-icon"></i>
+            <input type="password" id="inp-pin" class="no-icon" placeholder="••••"
+              style="padding-left:40px" autocomplete="off"
+              onkeydown="if(event.key==='Enter')handleLogin()">
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:4px" onclick="handleLogin()">
+          <i class="fas fa-arrow-right-to-bracket"></i> ${t('login')}
+        </button>
+        <div class="divider"></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
+          <span><i class="fas fa-database" style="color:var(--jade);margin-right:4px"></i>${total} ${t('total_responses')}</span>
+          <span><i class="fas fa-clock" style="color:var(--amber);margin-right:4px"></i>${q} ${t('pending')}</span>
+        </div>
+      </div>
+    </div>
+    </div>`;
+  if(isDesktop()){ const dc=document.getElementById('desk-content'); if(dc) dc.innerHTML=html; }
+  else { const m=document.getElementById('main-content'); if(m) m.innerHTML=html; }
+  // Hide mobile nav
+  const mn=document.getElementById('mob-nav'); if(mn) mn.style.display='none';
+  // Hide desktop nav, show login hint
+  const dn=document.getElementById('desk-nav'); if(dn) dn.style.display='none';
+  const dlh=document.getElementById('desk-login-hint'); if(dlh) dlh.style.display='flex';
+  const dub=document.getElementById('desk-user-bar'); if(dub) dub.style.display='none';
+  // Hide buttons and bottom bars
+  setNavBtns(false,false);
+  const bb=document.getElementById('bottom-bar'); if(bb) bb.style.display='none';
+  const db=document.getElementById('desk-bottom'); if(db) db.style.display='none';
+  setTimeout(()=>document.getElementById('inp-code')?.focus(),200);
+}
+
+function handleLogin(){
+  const code=document.getElementById('inp-code')?.value.trim().toUpperCase();
+  const pin=document.getElementById('inp-pin')?.value;
+  if(!code||!pin){ showValidation(t('invalid_creds')); return }
+  const e=ENUMERATORS.find(e=>e.code===code&&e.pin===pin);
+  if(!e){ showValidation(t('invalid_creds')); return }
+  enumerator=e; step=0; respondentType=null; answers={}; tab='survey';
+
+  // Show mobile nav
+  const mn=document.getElementById('mob-nav'); if(mn) mn.style.display='flex';
+  // Admin tab on mobile
+  const mAdm=document.getElementById('mnav-admin'); if(mAdm) mAdm.style.display=e.isAdmin?'flex':'none';
+  // Show desktop nav (must be flex so it fills sidebar correctly), hide login hint
+  const dn=document.getElementById('desk-nav'); if(dn){ dn.style.display='flex'; dn.style.flexDirection='column'; }
+  const dlh=document.getElementById('desk-login-hint'); if(dlh) dlh.style.display='none';
+  // Admin tab on desktop — flex so the item renders correctly inside the nav
+  const dAdm=document.getElementById('dnav-admin'); if(dAdm) dAdm.style.display=e.isAdmin?'flex':'none';
+  // Desktop user bar
+  const dub=document.getElementById('desk-user-bar'); if(dub) dub.style.display='block';
+  const da=document.getElementById('desk-avatar'); if(da) da.textContent=e.name.charAt(0);
+  const dun=document.getElementById('desk-uname'); if(dun) dun.textContent=e.name;
+  const duc=document.getElementById('desk-ucode'); if(duc) duc.textContent=e.code+' · '+e.region;
+  // Desktop sync pill
+  const dsp=document.getElementById('sync-pill-desktop'); if(dsp) dsp.style.display='';
+
+  renderCurrentView();
+  showToast(t('welcome_back',{name:e.name}),'success');
+  updateSyncUI();
+  // Pull Sheets data so dashboard/metrics are always cross-device accurate
+  pullResponsesFromSheets(false).then(() => { if(enumerator) renderCurrentView(); }).catch(()=>{});
+  startGPSWatcher(); // warm up GPS immediately so fix is ready at submit
+}
+
+function doLogout(){
+  stopGPSWatcher(); _gpsCache = null; _gpsStatus = 'idle';
+  enumerator=null; step=0; respondentType=null; answers={}; tab='survey';
+  const mn=document.getElementById('mob-nav'); if(mn) mn.style.display='none';
+  const dn=document.getElementById('desk-nav'); if(dn){ dn.style.display='none'; dn.style.flexDirection=''; }
+  const dlh=document.getElementById('desk-login-hint'); if(dlh) dlh.style.display='flex';
+  const dub=document.getElementById('desk-user-bar'); if(dub) dub.style.display='none';
+  const dsp=document.getElementById('sync-pill-desktop'); if(dsp) dsp.style.display='none';
+  const nb=document.getElementById('desk-new-btn'); if(nb) nb.style.display='none';
+  renderLogin();
+}
+
+// ── SURVEY ──
+function renderSurvey(){
+  const container=mc();
+  if(tab==='survey') updateProgress();
+  updateTopbar();
+  if(step===0) renderStep0(container);
+  else if(step===1) renderStep1(container);
+  else if(step===2) renderStep2(container);
+}
+
+function renderStep0(container){
+  const types=[
+    {id:'seed_producer',   label:t('seed_producers'),    desc:t('seed_producer_desc'),   icon:'fa-seedling',      cls:'seed_producer'  },
+    {id:'farmer_group',    label:t('farmer_groups'),     desc:t('farmer_desc'),          icon:'fa-tractor',       cls:'farmer_group'   },
+    {id:'seed_distributor',label:t('seed_distributors'), desc:t('agro_desc'),            icon:'fa-store',         cls:'seed_distributor'},
+    {id:'seed_association',label:t('seed_associations'), desc:t('seed_association_desc'),icon:'fa-handshake',     cls:'seed_association'},
+    {id:'digital_provider',label:t('digital_providers'), desc:t('youth_desc'),           icon:'fa-laptop-code',   cls:'digital_provider'}
+  ];
+  container.innerHTML=`
+    <div class="survey-wrapper">
+    <div class="card" style="animation:riseIn .3s ease">
+      <div class="card-header"><i class="fas fa-users"></i><span>${t('select_type')}</span></div>
+      <div class="type-grid">
+        ${types.map(tp=>`
+          <div class="type-card ${respondentType===tp.id?'selected':''}" id="tcard-${tp.id}" onclick="selectType('${tp.id}')">
+            <div class="type-icon ${tp.cls}"><i class="fas ${tp.icon}"></i></div>
+            <div class="type-info"><h3>${tp.label}</h3><p>${tp.desc}</p></div>
+            <div class="type-check"><i class="fas fa-check"></i></div>
+          </div>`).join('')}
+      </div>
+    </div></div>`;
+  setNavBtns(false,true,`<span>${t('next')}</span> <i class="fas fa-arrow-right"></i>`);
+}
+
+function selectType(type){
+  respondentType=type;
+  document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('selected'));
+  const card=document.getElementById(`tcard-${type}`); if(card) card.classList.add('selected');
+  document.querySelectorAll('.type-check').forEach(c=>{c.style.opacity='0';c.style.transform='scale(.5)'});
+  const chk=card?.querySelector('.type-check'); if(chk){chk.style.opacity='1';chk.style.transform='scale(1)'}
+}
+
+function renderStep1(container){
+  const qs=QUESTIONS[respondentType]||[];
+  container.innerHTML=`
+    <div class="survey-wrapper">
+    <div class="card" style="animation:riseIn .3s ease">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:var(--cream);border-bottom:1px solid var(--stone);font-size:11px">
+      <span class="gps-indicator gps-idle">⏳ GPS…</span>
+    </div>
+    <div class="card-header"><i class="fas fa-clipboard-list"></i>
+        <span>${t(TYPE_LABEL_KEY[respondentType]||respondentType)} — ${t('step2')}</span>
+      </div>
+      <div class="q-list">
+        ${qs.map((q,i)=>`
+          <div class="q-block">
+            <div class="q-label">
+              <span class="q-num">${String(i+1).padStart(2,'0')}</span>
+              <span class="q-text">${t(q.label)}${q.required?'<span class="req"> *</span>':''}</span>
+            </div>
+            ${renderInput(q,i)}
+          </div>`).join('')}
+      </div>
+    </div></div>`;
+  updateGPSIndicator(); // sync indicator to current GPS status after DOM rebuild
+  qs.forEach((q,i)=>{
+    const v=answers[i]; if(v===undefined) return;
+    if(q.type==='checkbox'){ const arr=Array.isArray(v)?v:[]; arr.forEach(opt=>{const cb=document.querySelector(`[name="q${i}"][value="${opt}"]`);if(cb)cb.checked=true}) }
+    else if(q.type==='radio'){ const rb=document.querySelector(`[name="q${i}"][value="${v}"]`);if(rb) rb.checked=true }
+    else { const inp=document.querySelector(`[name="q${i}"]`);if(inp) inp.value=v }
+  });
+  setNavBtns(true,true,`<span>${t('review')}</span> <i class="fas fa-eye"></i>`);
+}
+
+function renderInput(q,i){
+  const name=`q${i}`;
+  switch(q.type){
+    case 'text':case 'tel':case 'number':
+      return `<div class="field" style="margin:0"><div class="input-wrap">
+        <i class="fas ${q.icon||'fa-pen'} input-icon"></i>
+        <input type="${q.type}" name="${name}" style="padding-left:40px"
+          onchange="answers[${i}]=this.value" placeholder="${t(q.label)}">
+      </div></div>`;
+    case 'textarea':
+      return `<div class="field" style="margin:0"><textarea name="${name}" class="no-icon" rows="3" onchange="answers[${i}]=this.value" placeholder="${t(q.label)}"></textarea></div>`;
+    case 'select':
+      return `<div class="field" style="margin:0"><select name="${name}" class="no-icon" onchange="answers[${i}]=this.value">
+        <option value="">${t('select_option')}</option>
+        ${q.options.map(opt=>`<option value="${opt}">${t(opt)}</option>`).join('')}
+      </select></div>`;
+    case 'radio':
+      return `<div class="option-list">${q.options.map(opt=>`<label class="option-row"><input type="radio" name="${name}" value="${opt}" onchange="answers[${i}]=this.value"><span>${t(opt)}</span></label>`).join('')}</div>`;
+    case 'checkbox':
+      return `<div class="option-list">${q.options.map(opt=>`<label class="option-row"><input type="checkbox" name="${name}" value="${opt}" onchange="saveCheckbox(${i},'${opt}',this.checked)"><span>${t(opt)}</span></label>`).join('')}</div>`;
+    default: return '';
+  }
+}
+
+function saveCheckbox(i,opt,checked){
+  let arr=Array.isArray(answers[i])?[...answers[i]]:[];
+  if(checked){if(!arr.includes(opt)) arr.push(opt)}else arr=arr.filter(v=>v!==opt);
+  answers[i]=arr;
+}
+
+function renderStep2(container){
+  const qs=QUESTIONS[respondentType]||[];
+  const items=qs.map((q,i)=>{
+    const val=answers[i]; let disp='';
+    if(val===undefined||val===''||(Array.isArray(val)&&val.length===0)) disp=`<em style="color:var(--sand)">—</em>`;
+    else if(Array.isArray(val)) disp=val.map(v=>t(v)).join(', ');
+    else disp=t(String(val));
+    return `<div class="review-item"><div class="review-key">${t(q.label)}</div><div class="review-val">${disp}</div></div>`;
+  }).join('');
+  const typeName=t(TYPE_LABEL_KEY[respondentType]||respondentType);
+  container.innerHTML=`
+    <div class="survey-wrapper">
+    <div class="card" style="animation:riseIn .3s ease">
+      <div class="card-header"><i class="fas fa-check-double"></i><span>${t('review')}</span></div>
+      <div class="card-body">
+        <div class="review-meta">
+          <div class="review-meta-item"><div class="rm-label">${t('enumerator')}</div><div class="rm-val">${enumerator.name}</div></div>
+          <div class="review-meta-item"><div class="rm-label">${t('respondent_type')}</div><div class="rm-val">${typeName}</div></div>
+        </div>
+        <div class="review-list">${items}</div>
+        <div id="gps-submit-status" style="margin-bottom:12px;padding:8px 12px;border-radius:var(--radius-sm);background:var(--cream);border:1px solid var(--stone);font-size:12px;display:flex;align-items:center;gap:8px">
+          <span class="gps-indicator gps-idle">⏳ GPS…</span>
+          <span class="gps-sub" style="color:var(--muted);font-size:11px">${t('gps_location_recorded')}</span>
+        </div>
+        <button class="btn btn-gold" style="width:100%;margin-top:18px" onclick="submitSurvey()">
+          <i class="fas fa-paper-plane"></i> ${t('submit')}
+        </button>
+      </div>
+    </div></div>`;
+  setNavBtns(true,false);
+  const bb=document.getElementById('btn-back'),dbb=document.getElementById('desk-btn-back');
+  if(bb) bb.onclick=goBack; if(dbb) dbb.onclick=goBack;
+  updateGPSIndicator(); // sync indicator + GPS submit block to current status
+}
+
+// ── VALIDATION ──
+function validateStep(){
+  if(step===0){ if(!respondentType){showValidation(t('select_type_err'));return false}; return true }
+  if(step===1&&respondentType){
+    const qs=QUESTIONS[respondentType]||[];
+    for(let i=0;i<qs.length;i++){
+      const q=qs[i],v=answers[i];
+      if(q.required&&(v===undefined||v===''||(Array.isArray(v)&&v.length===0))){showValidation(t('required'));return false}
+    }
+  }
+  return true;
+}
+function goNext(){ if(!validateStep()) return; if(step<STEPS-1){step++;renderSurvey();scrollToTop()} }
+function goBack(){ if(step>0){step--;renderSurvey();scrollToTop()} }
+
+// ── SUBMIT ──
+async function submitSurvey(){
+  // Resolve location ONCE — reuse for both the confirm check and the payload
+  const location = _gpsStatus === 'denied' ? null : await getLocation();
+  if (!location && _gpsStatus !== 'denied') {
+    if (!confirm('⚠️ '+t('gps_no_location'))) return;
+  }
+  showOverlay(t('submitting'));
+  const qs=QUESTIONS[respondentType]||[];
+  const fa={};qs.forEach((q,i)=>fa[q.key]=answers[i]);
+  const resp={
+    id:`resp_${Date.now()}_${Math.random().toString(36).substr(2,6)}`,
+    enumeratorId:enumerator.id,enumeratorName:enumerator.name,enumeratorCode:enumerator.code,enumeratorRegion:enumerator.region||'',
+    respondentType,timestamp:new Date().toISOString(),answers:fa,language:lang,synced:false,
+    location
+  };
+  await saveResponse(resp); await addQueue(resp); hideOverlay();
+  _queueLen++; // keep counter in sync immediately
+  step=0;respondentType=null;answers={};
+  renderSuccess(); showToast(t('response_saved'),'success'); updateSyncUI(); syncQueue();
+}
+
+function renderSuccess(){
+  const container=mc();
+  container.innerHTML=`
+    <div class="survey-wrapper">
+    <div class="card" style="animation:riseIn .35s ease">
+      <div class="card-body">
+        <div class="success-screen">
+          <div class="success-ring">✅</div>
+          <h2>${t('success_title')}</h2>
+          <p>${t('success_msg')}</p>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn btn-primary" onclick="step=0;respondentType=null;answers={};renderSurvey()">
+            <i class="fas fa-plus"></i> ${t('new_response')}
+          </button>
+          <button class="btn btn-outline" onclick="switchTab('dashboard')">
+            <i class="fas fa-chart-line"></i>
+          </button>
+        </div>
+      </div>
+    </div></div>`;
+  setNavBtns(false,false);
+}
+
+// ── DASHBOARD ──
+async function getStats(enumeratorId){
+  const rs=await byEnumerator(enumeratorId);
+  const byType={seed_producer:0,farmer_group:0,seed_distributor:0,seed_association:0,digital_provider:0};const daily={};
+  rs.forEach(r=>{byType[r.respondentType]=(byType[r.respondentType]||0)+1;const d=r.timestamp.slice(0,10);daily[d]=(daily[d]||0)+1});
+  const last7=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const s=d.toISOString().slice(0,10);last7.push({date:s,label:d.toLocaleDateString(lang,{weekday:'short'}),count:daily[s]||0})}
+  const today=new Date().toISOString().slice(0,10);
+  return{total:rs.length,today:daily[today]||0,byType,last7,recent:[...rs].sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp)).slice(0,8)};
+}
+
+async function renderDashboard(){
+  const stats=await getStats(enumerator.id);
+  const container=mc();
+  const typeIcon=TYPE_ICON;
+  container.innerHTML=`
+    <div class="desktop-grid">
+      <div>
+        <div class="card" style="animation:riseIn .3s ease">
+          <div class="card-header"><i class="fas fa-chart-line"></i><span>${t('my_dashboard')}</span></div>
+          <div class="card-body">
+            <div class="enumerator-header">
+              <div class="avatar">${enumerator.name.charAt(0)}</div>
+              <div><div class="eh-name">${enumerator.name}</div><div class="eh-code">${enumerator.code}</div></div>
+              <div class="eh-region"><i class="fas fa-map-marker-alt" style="margin-right:4px"></i>${enumerator.region}</div>
+            </div>
+            <div class="stats-grid" style="grid-template-columns:1fr 1fr;margin-bottom:18px">
+              <div class="stat-tile"><div class="st-icon"><i class="fas fa-clipboard-check" style="color:var(--jade)"></i></div><div class="st-val">${stats.total}</div><div class="st-lbl">${t('total_interviews')}</div></div>
+              <div class="stat-tile"><div class="st-icon"><i class="fas fa-sun" style="color:var(--gold)"></i></div><div class="st-val">${stats.today}</div><div class="st-lbl">${t('avg_per_day')}</div></div>
+            </div>
+            <div class="section-title">${t('by_respondent_type')}</div>
+            <div class="mb-4">
+              ${[['seed_producer','#2a8c52'],['farmer_group','#3a6fd8'],['seed_distributor','#e67e22'],['seed_association','#8b3dc4'],['digital_provider','#00838f']].map(([tp,clr])=>`
+                <div class="type-bar-row">
+                  <div class="type-bar-label"><span><i class="fas ${typeIcon[tp]}" style="color:${clr};margin-right:6px"></i>${t(TYPE_LABEL_KEY[tp]||tp)}</span><span class="tb-count">${stats.byType[tp]}</span></div>
+                  <div class="type-bar-track"><div class="type-bar-fill" style="width:${stats.total?(stats.byType[tp]/stats.total*100):0}%;background:${clr}"></div></div>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="animation:riseIn .35s ease">
+          <div class="card-header"><i class="fas fa-chart-bar"></i><span>${t('weekly_trend')}</span></div>
+          <div class="card-body"><div class="chart-wrap"><canvas id="trendChart"></canvas></div></div>
+        </div>
+        <div class="card" style="animation:riseIn .4s ease">
+          <div class="card-header"><i class="fas fa-history"></i><span>${t('recent_activity')}</span></div>
+          <div class="card-body">
+            ${stats.recent.length===0?`<div class="empty-state"><i class="fas fa-inbox"></i><p>${t('no_data')}</p></div>`:
+              stats.recent.map(r=>`
+                <div class="activity-item">
+                  <div class="activity-badge ${r.respondentType}"><i class="fas ${typeIcon[r.respondentType]}"></i></div>
+                  <div class="activity-info"><div class="ai-name">${r.answers.respondent_name||'—'}</div><div class="ai-time">${new Date(r.timestamp).toLocaleString(lang)}</div></div>
+                  <i class="fas fa-check-circle activity-check"></i>
+                </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  setTimeout(()=>{
+    const ctx=document.getElementById('trendChart')?.getContext('2d');
+    if(!ctx) return;
+    if(charts.trend) charts.trend.destroy();
+    charts.trend=typeof Chart !== "undefined" && new Chart(ctx,{type:'bar',data:{labels:stats.last7.map(d=>d.label),datasets:[{label:t('total_interviews'),data:stats.last7.map(d=>d.count),backgroundColor:'rgba(42,140,82,.7)',borderColor:'rgba(42,140,82,1)',borderWidth:2,borderRadius:6,hoverBackgroundColor:'rgba(61,186,112,.9)'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1,font:{family:'DM Mono'}},grid:{color:'rgba(0,0,0,.05)'}},x:{grid:{display:false},ticks:{font:{family:'DM Mono',size:11}}}}}});
+  },100);
+  setNavBtns(false,true,`<span>${t('new_survey')}</span> <i class="fas fa-plus"></i>`);
+  const nb=document.getElementById('btn-next'),dnb=document.getElementById('desk-btn-next');
+  const go=()=>{step=0;respondentType=null;answers={};tab='survey';renderSurvey()};
+  if(nb) nb.onclick=go; if(dnb) dnb.onclick=go;
+}
+
+// ── ADMIN ──
+async function getAdminStats(){
+  const all=await getResponses();const byType={seed_producer:0,farmer_group:0,seed_distributor:0,seed_association:0,digital_provider:0};const daily={};
+  all.forEach(r=>{byType[r.respondentType]=(byType[r.respondentType]||0)+1;const d=r.timestamp.slice(0,10);daily[d]=(daily[d]||0)+1});
+  const last7=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const s=d.toISOString().slice(0,10);last7.push({date:s,label:d.toLocaleDateString(lang,{weekday:'short'}),count:daily[s]||0})}
+  // Per-enumerator totals — count from responses store
+  const perEnum={};all.forEach(r=>{ perEnum[r.enumeratorId]=(perEnum[r.enumeratorId]||0)+1 });
+  const ranking=ENUMERATORS.map(e=>({...e,total:perEnum[e.id]||0})).sort((a,b)=>b.total-a.total);
+  return{total:all.length,byType,last7,ranking,pending:queueLen()};
+}
+
+async function renderAdmin(){
+  const stats=await getAdminStats();const container=mc();
+  const rankClass=i=>['r1','r2','r3','rn','rn'][Math.min(i,4)];
+  container.innerHTML=`
+    <div class="desktop-grid-3" style="margin-bottom:20px">
+      <div class="stat-tile" style="background:var(--white);border:1px solid var(--stone)"><div class="st-icon"><i class="fas fa-users" style="color:var(--jade)"></i></div><div class="st-val">${ENUMERATORS.length}</div><div class="st-lbl">${t('total_team')}</div></div>
+      <div class="stat-tile" style="background:var(--white);border:1px solid var(--stone)"><div class="st-icon"><i class="fas fa-clipboard-list" style="color:var(--gold)"></i></div><div class="st-val">${stats.total}</div><div class="st-lbl">${t('total_interviews')}</div></div>
+      <div class="stat-tile" style="background:var(--white);border:1px solid var(--stone)"><div class="st-icon"><i class="fas fa-clock" style="color:var(--red)"></i></div><div class="st-val">${stats.pending}</div><div class="st-lbl">${t('pending_sync')}</div></div>
+    </div>
+    <div class="desktop-grid">
+      <div>
+        <div class="card" style="animation:riseIn .3s ease">
+          <div class="card-header"><i class="fas fa-chart-pie"></i><span>${t('by_respondent_type')}</span></div>
+          <div class="card-body"><div class="chart-wrap"><canvas id="distChart"></canvas></div></div>
+        </div>
+        <div class="card" style="animation:riseIn .35s ease">
+          <div class="card-header"><i class="fas fa-trophy"></i><span>${t('top_performers')}</span></div>
+          <div class="card-body">
+            ${stats.ranking.map((e,i)=>`
+              <div class="lb-item">
+                <div class="lb-rank ${rankClass(i)}">${i+1}</div>
+                <div class="lb-info"><div class="lb-name">${e.name}</div><div class="lb-detail">${e.code} · ${e.region}</div></div>
+                <div class="lb-count">${e.total}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="animation:riseIn .35s ease">
+          <div class="card-header"><i class="fas fa-chart-line"></i><span>${t('weekly_trend')}</span></div>
+          <div class="card-body"><div class="chart-wrap"><canvas id="adminTrendChart"></canvas></div></div>
+        </div>
+        <div class="card" style="animation:riseIn .4s ease">
+          <div class="card-header"><i class="fas fa-link"></i><span>Google Sheets Integration</span></div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">Paste your Google Apps Script Web App URL below. Responses and user lists sync automatically.</p>
+            <div class="field">
+              <label>Apps Script Web App URL</label>
+              <div class="input-wrap">
+                <i class="fas fa-link input-icon"></i>
+                <input type="url" id="gas-url-input" style="padding-left:40px;font-size:13px;font-family:'DM Mono',monospace" placeholder="https://script.google.com/macros/s/…/exec" value="${GAS_URL||''}">
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:4px">
+              <button class="btn btn-primary btn-sm" style="flex:1" onclick="saveGasUrl()"><i class="fas fa-floppy-disk"></i> Save URL</button>
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="testGasConnection()"><i class="fas fa-wifi"></i> Test</button>
+            </div>
+            <div id="gas-status" style="margin-top:10px;font-size:12px;display:none"></div>
+            <div style="margin-top:14px;padding:12px;background:var(--cream);border-radius:var(--radius-sm);font-size:12px;color:var(--muted);line-height:1.7">
+              <strong style="color:var(--ink)">📋 Setup:</strong> Extensions → Apps Script → paste Code.gs → Deploy → Web App (Anyone) → copy URL here. A "Users" sheet will be auto-created with sample enumerators — edit it to manage your team.
+            </div>
+          </div>
+        </div>
+        <div class="card" style="animation:riseIn .45s ease">
+          <div class="card-header"><i class="fas fa-users-gear"></i><span>Team / Users Cache</span></div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.6">
+              Users are loaded from the <strong>Users</strong> sheet in Google Sheets and cached locally for offline login.
+              Edit users directly in the sheet, then click <em>Refresh</em> to pull changes.
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+              <button class="btn btn-outline btn-sm" onclick="manualRefreshUsers()"><i class="fas fa-rotate"></i> Refresh Users</button>
+              <button class="btn btn-primary btn-sm" onclick="pullResponsesFromSheets(true).then(()=>renderCurrentView())">${t('pull_data')}</button>
+            </div>
+            <div style="font-size:12px;color:var(--muted)">
+              ${ENUMERATORS.map(e=>`
+                <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--stone)">
+                  <div style="width:28px;height:28px;border-radius:50%;background:var(--emerald);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0">${e.name.charAt(0)}</div>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-weight:600;color:var(--ink);font-size:12px">${e.name}</div>
+                    <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">${e.code} · ${e.region}</div>
+                  </div>
+                  ${e.isAdmin?`<span style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(232,168,32,.15);color:var(--amber)">ADMIN</span>`:''}
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm" style="flex:1" onclick="exportData()"><i class="fas fa-download"></i> ${t('export_all_data')}</button>
+          <button class="btn btn-primary btn-sm" style="flex:1" onclick="syncQueue()"><i class="fas fa-rotate"></i> ${t('sync_now')}</button>
+          <button class="btn btn-danger btn-sm" style="padding:9px 14px" onclick="confirmClear()"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+    </div>`;
+  setTimeout(()=>{
+    const distCtx=document.getElementById('distChart')?.getContext('2d');
+    const trendCtx=document.getElementById('adminTrendChart')?.getContext('2d');
+    if(distCtx && typeof Chart !== "undefined"){ if(charts.dist) charts.dist.destroy(); charts.dist=new Chart(distCtx,{type:'doughnut',data:{labels:[t('seed_producers'),t('farmer_groups'),t('seed_distributors'),t('seed_associations'),t('digital_providers')],datasets:[{data:[stats.byType.seed_producer,stats.byType.farmer_group,stats.byType.seed_distributor,stats.byType.seed_association,stats.byType.digital_provider],backgroundColor:['#2a8c52','#3a6fd8','#e67e22','#8b3dc4','#00838f'],borderWidth:0,hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Sora',size:12},padding:12}}}}}) }
+    if(trendCtx && typeof Chart !== "undefined"){ if(charts.adminTrend) charts.adminTrend.destroy(); charts.adminTrend=new Chart(trendCtx,{type:'line',data:{labels:stats.last7.map(d=>d.label),datasets:[{label:t('total_interviews'),data:stats.last7.map(d=>d.count),borderColor:'#e8a820',backgroundColor:'rgba(232,168,32,.12)',fill:true,tension:.4,pointRadius:5,pointBackgroundColor:'#e8a820',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scores:{y:{beginAtZero:true,ticks:{stepSize:1,font:{family:'DM Mono'}},grid:{color:'rgba(0,0,0,.05)'}},x:{grid:{display:false},ticks:{font:{family:'DM Mono',size:11}}}}}})}
+  },100);
+  setNavBtns(false,true,`<span>${t('new_survey')}</span> <i class="fas fa-plus"></i>`);
+  const nb=document.getElementById('btn-next'),dnb=document.getElementById('desk-btn-next');
+  const go=()=>{step=0;respondentType=null;answers={};tab='survey';renderSurvey()};
+  if(nb) nb.onclick=go; if(dnb) dnb.onclick=go;
+}
+
+// ── DATA ──
+async function renderData(){
+  const rs=await byEnumerator(enumerator.id);
+  const sorted=[...rs].sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+  const typeIcon=TYPE_ICON;
+  const container=mc();
+  container.innerHTML=`
+    <div class="data-wrapper">
+    <div class="card" style="animation:riseIn .3s ease">
+      <div class="card-header"><i class="fas fa-database"></i><span>${t('my_data')}</span></div>
+      <div class="card-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <span style="font-size:13px;color:var(--muted)"><i class="fas fa-file-alt" style="color:var(--jade);margin-right:6px"></i>${rs.length} ${t('total_responses')}</span>
+          <button class="btn btn-outline btn-sm" onclick="exportData()"><i class="fas fa-download"></i> ${t('export_json')}</button>
+        </div>
+        ${sorted.length===0?`<div class="empty-state"><i class="fas fa-inbox"></i><p>${t('no_data')}</p></div>`:
+          sorted.map(r=>`
+            <div class="response-item">
+              <div class="activity-badge ${r.respondentType}"><i class="fas ${typeIcon[r.respondentType]}"></i></div>
+              <div class="response-info">
+                <span class="response-tag ${r.respondentType}">${t(TYPE_LABEL_KEY[r.respondentType]||r.respondentType)}</span>
+                <div class="ri-name">${r.answers.respondent_name||'—'}</div>
+                <div class="ri-time">${new Date(r.timestamp).toLocaleString(lang)}</div>
+              </div>
+              <i class="fas fa-check-circle" style="color:var(--mint);font-size:18px;flex-shrink:0"></i>
+            </div>`).join('')}
+      </div>
+    </div></div>`;
+  setNavBtns(false,true,`<span>${t('new_survey')}</span> <i class="fas fa-plus"></i>`);
+  const nb=document.getElementById('btn-next'),dnb=document.getElementById('desk-btn-next');
+  const go=()=>{step=0;respondentType=null;answers={};tab='survey';renderSurvey()};
+  if(nb) nb.onclick=go; if(dnb) dnb.onclick=go;
+}
+
+// ── GAS ──
+async function saveGasUrl(){
+  // GAS URL is hardcoded — this just triggers a manual refresh
+  showGasStatus('success','✅ '+t('gas_hardcoded'));
+  await refreshUsersFromSheets();
+  syncQueue();
+}
+async function testGasConnection(){
+  const url=document.getElementById('gas-url-input')?.value.trim()||(GAS_URL);
+  if(!url){showGasStatus('error','❌ '+t('gas_no_url'));return}
+  showGasStatus('info','🔄 '+t('gas_testing'));
+  try{await fetch(url+'?action=ping',{method:'GET',mode:'no-cors'});showGasStatus('success','✅ '+t('gas_ok'))}
+  catch{showGasStatus('error','❌ '+t('gas_failed'))}
+}
+function showGasStatus(type,msg){
+  const el=document.getElementById('gas-status');if(!el) return;
+  const colors={success:'var(--jade)',error:'var(--red)',info:'var(--muted)'};
+  el.style.display='block';el.style.color=colors[type]||'var(--muted)';el.textContent=msg;
+}
+
+// ── EXPORT / CLEAR ──
+async function exportData(){
+  const responses=await getResponses();
+  const data={exportDate:new Date().toISOString(),enumerator,totalResponses:responses.length,pendingSync:queueLen(),responses};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;
+  a.download=`agrisurvey_${enumerator?.code||'export'}_${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  showToast(t('exported',{n:responses.length}),'success');
+}
+async function confirmClear(){
+  if(!confirm(t('are_you_sure')+' '+t('clear_all_data'))) return;
+  await idbClear('responses'); await clearQueue();
+  showToast(t('all_cleared'),'warn');renderCurrentView();updateSyncUI();
+}
+
+// ── PWA ──
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+const isInStandaloneMode = () => ('standalone' in window.navigator) && window.navigator.standalone;
+const isAndroid = () => /android/i.test(navigator.userAgent);
+
+async function maybeShowInstallBanner(){
+  const dismissed = await idbGetConfig('pwa_dismissed').catch(()=>null);
+  if(dismissed) return;
+  if(isInStandaloneMode()) return; // already installed
+
+  if(isIOS()){
+    // iOS: show manual instructions (no beforeinstallprompt on Safari)
+    showIOSInstallBanner();
+  }
+  // Android/Chrome: handled by beforeinstallprompt event below
+}
+
+function showIOSInstallBanner(){
+  const banner = document.getElementById('pwa-banner');
+  const title = document.getElementById('pwa-banner-title');
+  const desc = document.getElementById('pwa-banner-desc');
+  const installBtn = document.getElementById('pwa-install-btn');
+  if(!banner) return;
+  if(title) title.textContent = t('install_title');
+  if(desc) desc.innerHTML = lang==='fr'
+    ? `Appuyez sur <strong>Partager</strong> <span style="font-size:15px">⎙</span> puis <strong>« Ajouter à l'écran d'accueil »</strong>`
+    : `Tap <strong>Share</strong> <span style="font-size:15px">⎙</span> then <strong>"Add to Home Screen"</strong>`;
+  if(installBtn) installBtn.style.display = 'none'; // can't trigger programmatically on iOS
+  banner.style.display = 'block';
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); pwaPrompt = e;
+  idbGetConfig('pwa_dismissed').then(v => {
+    if(!v && !isInStandaloneMode()) {
+      const banner = document.getElementById('pwa-banner');
+      const desc = document.getElementById('pwa-banner-desc');
+      const installBtn = document.getElementById('pwa-install-btn');
+      if(desc) desc.textContent = t('install_desc');
+      if(installBtn) installBtn.style.display = '';
+      if(banner) banner.style.display = 'block';
+    }
+  }).catch(()=>{});
+});
+
+// Also fires on successful install
+window.addEventListener('appinstalled', () => {
+  showToast('✅ '+t('installed'), 'success');
+  document.getElementById('pwa-banner').style.display = 'none';
+  pwaPrompt = null;
+});
+
+document.getElementById('pwa-install-btn')?.addEventListener('click', async () => {
+  if(pwaPrompt){
+    pwaPrompt.prompt();
+    const { outcome } = await pwaPrompt.userChoice;
+    if(outcome === 'accepted') showToast(t('installing'), 'success');
+    pwaPrompt = null;
+  }
+  document.getElementById('pwa-banner').style.display = 'none';
+  await idbSetConfig('pwa_dismissed', 'true');
+});
+document.getElementById('pwa-dismiss-btn')?.addEventListener('click', async () => {
+  document.getElementById('pwa-banner').style.display = 'none';
+  await idbSetConfig('pwa_dismissed', 'true');
+});
+
+// ── SW MESSAGE LISTENER (background sync results) ──
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message', event => {
+    if(event.data?.type === 'SYNC_COMPLETE'){
+      syncQueueLen().then(()=>{ updateSyncUI(); });
+      if(event.data.synced > 0) showToast('✅ '+(event.data.synced>1?t('synced_bg_plural',{n:event.data.synced}):t('synced_bg',{n:event.data.synced})),'success');
+    }
+  });
+}
+
+// ── INIT ──
+window.addEventListener('load', async () => {
+  // Register SW first so it can cache assets
+  if('serviceWorker' in navigator){
+    try{
+      await navigator.serviceWorker.register('./sw.js', { scope: './' });
+    } catch(e){ console.warn('SW registration failed:', e); }
+  }
+
+  // Initialise IDB, migrate any localStorage data
+  await openAppDB();
+  await migrateLocalStorage();
+
+  // Load cached language preference
+  const savedLang = await idbGetConfig('lang') || localStorage.getItem('lang') || 'fr';
+  lang = savedLang;
+
+  // Load users from IDB (or Sheets if online)
+  await loadUsers();
+
+  // Sync in-memory queue counter
+  await syncQueueLen();
+
+  setLanguage(lang);
+  await maybeShowInstallBanner();
+  renderLogin();
+  updateSyncUI();
+
+  window.addEventListener('online', ()=>{ updateSyncUI(); showToast(t('online'),'success'); syncQueue(); refreshUsersFromSheets().catch(()=>{}); if(enumerator) pullResponsesFromSheets(false).then(()=>{ if(enumerator) renderCurrentView(); }).catch(()=>{}); });
+  window.addEventListener('offline',()=>{ updateSyncUI(); showToast(t('offline'),'warn'); });
+  window.addEventListener('scroll',()=>{
+    document.getElementById('scroll-top')?.classList.toggle('show', window.scrollY > 300);
+  });
+});
+
+// ── MIGRATE from localStorage to IndexedDB (runs once) ──
+async function migrateLocalStorage(){
+  const migrated = await idbGetConfig('ls_migrated');
+  if(migrated) return;
+  try{
+    // Migrate responses
+    const oldResponses = JSON.parse(localStorage.getItem('responses')||'[]');
+    for(const r of oldResponses) await idbPut('responses', r);
+    // Migrate queue
+    const oldQueue = JSON.parse(localStorage.getItem('queue')||'[]');
+    for(const r of oldQueue) await idbPut('queue', r);
+    // Migrate config keys
+    const gasUrl = localStorage.getItem('gas_url');
+    if(gasUrl) await idbSetConfig('gas_url', gasUrl);
+    const pwaDismissed = localStorage.getItem('pwa_dismissed');
+    if(pwaDismissed) await idbSetConfig('pwa_dismissed', pwaDismissed);
+    await idbSetConfig('ls_migrated','true');
+    // Clean up localStorage (keep lang for quick access)
+    ['responses','queue','gas_url','pwa_dismissed'].forEach(k=>localStorage.removeItem(k));
+  } catch(e){ console.warn('Migration error:', e); }
+}
+</script>
+</body>
+</html>
